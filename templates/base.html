@@ -1,0 +1,285 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html class="loading" lang="en" data-textdirection="ltr">
+<!-- BEGIN: Head-->
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <title>{% block title %}{% trans 'Account Settings - SecureBank' %}{% endblock %}</title>
+    <link rel="shortcut icon" href="{% static 'images/logo/bank3.png' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'vendors/css/vendors.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'vendors/css/forms/select/select2.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap-extended.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/colors.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/themes/dark-layout.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/themes/bordered-layout.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/themes/semi-dark-layout.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'vendors/css/extensions/toastr.min.css' %}">
+    <!-- BEGIN: Page CSS-->
+    <link rel="stylesheet" type="text/css" href="{% static 'css/core/menu/menu-types/horizontal-menu.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/plugins/extensions/ext-component-toastr.css' %}">
+    <!-- END: Page CSS-->
+
+    <!-- BEGIN: Custom CSS-->
+    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
+    {#End css new #}
+    <!-- END: Custom CSS-->
+    {% block additional_css %}{% endblock %}
+
+</head>
+
+
+<body class="horizontal-layout horizontal-menu content-left-sidebar navbar-floating footer-static  " data-open="hover"
+      data-menu="horizontal-menu" data-col="content-left-sidebar" data-lang="{{ LANGUAGE_CODE }}">
+{% block navbar %}
+    {% include 'includes/navbar.html' %}
+{% endblock %}
+
+<div class="app-content content ">
+    <div class="content-wrapper container-xxl p-0">
+        <div class="content-header row">
+        </div>
+        <div class="content-body">
+
+            {% block content %}
+
+
+
+            {% endblock %}
+        </div>
+    </div>
+</div>
+
+<!-- END: Content-->
+
+<div class="sidenav-overlay"></div>
+<div class="drag-target"></div>
+
+
+<!-- BEGIN: Vendor JS-->
+<script src="{% static 'vendors/js/vendors.min.js' %}"></script>
+<!-- BEGIN Vendor JS-->
+<!-- BEGIN: Page Vendor JS-->
+
+<!-- END: Page Vendor JS-->
+<!-- BEGIN: Page Vendor JS-->
+<script src="{% static 'vendors/js/extensions/toastr.min.js' %}"></script>
+<!-- END: Page Vendor JS-->
+
+<!-- BEGIN: Theme JS-->
+<script src="{% static 'js/core/app-menu.js' %}"></script>
+<script src="{% static 'js/core/app.js' %}"></script>
+<!-- BEGIN: Page JS-->
+
+<!-- END: Page JS-->
+<script src="{% static 'js/toast.js' %}"></script>
+<script src="{% static 'js/print.js' %}"></script>
+
+<!-- END: Theme JS-->
+
+{% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+            <li {% if message.tags %} id="type-{{ message.tags }}" {% endif %}>
+                <script>
+                    // Ensure proper formatting of string parameters
+                    general_toast('{{ message.tags }}', '{{ message }}');
+                </script>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<script>
+
+    $(window).on('load', function () {
+        if (feather) {
+            feather.replace({
+                width: 14,
+                height: 14
+            });
+        }
+    })
+
+    function setupCurrencyInputs() {
+        // Get all elements with the currency-input class
+        var currencyInputs = document.querySelectorAll('.currency-input');
+
+        // Iterate over each input field
+        currencyInputs.forEach(function (input) {
+            // Listen for input event on each input field
+            input.addEventListener('input', function (event) {
+                // Get the current input value
+                var inputVal = event.target.value;
+
+                // Remove non-numeric characters from the input value
+                var numericVal = inputVal.replace(/\D/g, '');
+
+                // Format the numeric value as currency
+                var formattedVal = numericVal.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+                // Update the input value with the formatted currency value
+                event.target.value = formattedVal;
+            });
+        });
+    }
+
+    function formatCurrencyWithoutSymbolWithSpaces(amount) {
+        // Convert the amount to a number and ensure it has two decimal places
+        var formattedAmount = parseFloat(amount).toFixed(0);
+        // Replace commas with dots to handle input like "5,000,000.00"
+        formattedAmount = formattedAmount.replace(/,/g, '.');
+        // Split the amount into parts for thousands separator and decimal separator
+        var parts = formattedAmount.split('.');
+        // Add spaces for thousands separator
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        // Join the parts back together with a comma as the decimal separator
+        return parts.join(',');
+    }
+
+    function formatCurrencyGoodPrice(amount) {
+        let parts = amount.toFixed(2).toString().split('.');
+        let integerPart = parts[0];
+        let fractionalPart = parts[1];
+
+        integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+        // Return the formatted currency string
+        return integerPart + ',' + fractionalPart;
+    }
+
+    if (localStorage.getItem("msg")) {
+        toastr.success(localStorage.getItem("msg"));
+        localStorage.removeItem("msg")
+    }
+
+    function parseInputValue(inputValue) {
+        // Remove anything that is not a digit, a period, or a comma
+        var cleanedValue = inputValue.replace(/[^0-9.,]/g, '');
+
+        // Replace commas with periods (for international compatibility)
+        cleanedValue = cleanedValue.replace(/,/g, '.');
+
+        // Replace multiple periods with a single period
+        cleanedValue = cleanedValue.replace(/\.{2,}/g, '.');
+
+        // Replace last period with a unique symbol to be replaced later
+        cleanedValue = cleanedValue.replace(/\.([^.]*)$/, '#$1');
+
+        // Remove any remaining periods
+        cleanedValue = cleanedValue.replace(/\./g, '');
+
+        // Replace the unique symbol with a period
+        cleanedValue = cleanedValue.replace('#', '.');
+
+        // Parse the cleaned value to a float
+        var floatValue = parseFloat(cleanedValue);
+
+        // If the parsed value is not a number, return NaN
+        if (isNaN(floatValue)) {
+            return NaN;
+        }
+
+        return floatValue;
+    }
+
+    function getCsrfToken() {
+        return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    }
+
+</script>
+<script>
+    // Dynamically update the year
+    document.addEventListener('DOMContentLoaded', () => {
+        const currentYearElement = document.getElementById('currentYear');
+        currentYearElement.textContent = new Date().getFullYear();
+    });
+
+
+</script>
+<script>
+    // This function is triggered when the notification icon is clicked
+
+    $(document).ready(function () {
+        // When the user clicks the notification icon
+        $('#notification-icon').on('click', function () {
+            const printUrl = $(this).data('href-template');
+            $.ajax({
+                url: printUrl,  // URL of your Django view
+                method: "GET",
+                success: function (data) {
+                    const notifications = data.notifications;
+                    const unreadCount = data.unread_count;
+
+                    // Update the notification badge count
+                    const badge = $('#notification-badge');
+                    const countText = $('#notification-count');
+
+                    // Show the badge if there are unread notifications
+                    if (unreadCount > 0) {
+                        badge.show();
+                        badge.text(unreadCount);
+                        countText.text(`${unreadCount} Yangi`);
+                    } else {
+                        badge.hide();
+                        countText.text('Mavjud emas');
+                    }
+
+                    // Populate the notification list
+                    const notificationList = $('#notification-list');
+                    notificationList.empty();  // Clear the existing notifications
+
+                    notifications.forEach(function (notification) {
+                        let notificationHTML = `
+                        <a class="d-flex" href="${notification.link || '#'}">
+                            <div class="list-item d-flex align-items-start">
+                                <div class="me-1">
+                                    <div class="avatar bg-light-info">
+                                        <div class="avatar-content">
+                                            <i data-feather='mail'></i>
+                                        </div>
+                                    </div>
+                                </div>
+<div class="container">
+<div class="d-flex justify-content-between">
+ <div class="list-item-body  " style="width: 75%">
+                                    <p class="media-heading"><span class="fw-bolder">${notification.title}</span></p>
+                                    <small class="notification-text">${notification.message}</small>
+                                </div>
+<div class="" style="width: 25%">
+<p>${notification.created_at}</p>
+</div>
+</div>
+</div>
+
+                            </div>
+                        </a>
+                    `;
+                        notificationList.append(notificationHTML);
+                    });
+
+                    // Initialize Feather icons after adding them dynamically
+                    feather.replace();
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error fetching notifications:', error);
+                }
+            });
+        });
+    });
+
+
+</script>
+
+
+{% block additional_js %}{% endblock %}
+</body>
+<!-- END: Body-->
+
+</html>

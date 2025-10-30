@@ -1,0 +1,54 @@
+{% load static i18n %}{% if is_paginated %}
+  <div class="align-items-center mt-4 pt-2 justify-content-between d-flex">
+    <div class="flex-shrink-0 m-3">
+      <div class="text-muted">
+        {% trans 'Natijalar' %} :
+        <span class="fw-semibold">{{ page_obj.start_index }}</span>
+        {% trans 'dan' %}
+        <span class="fw-semibold">{{ page_obj.end_index }}</span>
+        {% trans 'gacha' %},
+        {% trans 'Jami' %}
+        <span class="fw-semibold">{{ page_obj.paginator.count }}</span>
+        {% trans 'ta' %}.
+      </div>
+    </div>
+    <div>
+      <nav class="m-3" aria-label="Page navigation example">
+        <ul class="pagination mt-3">
+          {% if page_obj.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="?{{ querystring }}page={{ page_obj.previous_page_number }}">&laquo;</a>
+            </li>
+
+            {% if page_obj.number > 3 %}
+              <li class="page-item"><a class="page-link" href="?{{ querystring }}page=1">1</a></li>
+              {% if page_obj.number > 4 %}
+                <li class="page-item disabled"><a class="page-link">...</a></li>
+              {% endif %}
+            {% endif %}
+          {% endif %}
+
+          {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+              <li class="page-item active"><a class="page-link" href="?{{ querystring }}page={{ num }}">{{ num }}</a></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+              <li class="page-item"><a class="page-link" href="?{{ querystring }}page={{ num }}">{{ num }}</a></li>
+            {% endif %}
+          {% endfor %}
+
+          {% if page_obj.has_next %}
+            {% if page_obj.number < page_obj.paginator.num_pages|add:'-3' %}
+              <li class="page-item disabled"><a class="page-link">...</a></li>
+              <li class="page-item"><a class="page-link" href="?{{ querystring }}page={{ page_obj.paginator.num_pages }}">{{ page_obj.paginator.num_pages }}</a></li>
+            {% elif page_obj.number < page_obj.paginator.num_pages|add:'-2' %}
+              <li class="page-item"><a class="page-link" href="?{{ querystring }}page={{ page_obj.paginator.num_pages }}">{{ page_obj.paginator.num_pages }}</a></li>
+            {% endif %}
+            <li class="page-item">
+              <a class="page-link" href="?{{ querystring }}page={{ page_obj.next_page_number }}">&raquo;</a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </div>
+{% endif %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static i18n %}
+{% block content %}
+
+    <div style="margin-top: -100px">
+        <h4 class="mb-4">{% trans "Transaction History" %}</h4>
+
+        {% if transactions %}
+            <div class="row">
+                {% for tx in transactions %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card shadow-sm p-3">
+                            <h5 class="mb-2">
+                                {% if tx.action == "withdraw" %}
+                                    <span class="text-danger">-{{ tx.amount }} $</span>
+                                {% elif tx.action == "deposit" %}
+                                    <span class="text-success">+{{ tx.amount }} $</span>
+                                {% else %}
+                                    <span>{{ tx.amount }} $</span>
+                                {% endif %}
+                            </h5>
+
+                            <div class="mb-2">
+                                <small class="text-muted">{% trans "Sender" %}:</small><br>
+                                {% if tx.sender %}
+                                    {{ tx.sender.full_name }}<br>
+                                    <small class="text-muted">{{ tx.sender.account_number }}</small>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </div>
+
+                            <div>
+                                <small class="text-muted">{% trans "Receiver" %}:</small><br>
+                                {% if tx.receiver %}
+                                    {{ tx.receiver.full_name }}<br>
+                                    <small class="text-muted">{{ tx.receiver.account_number }}</small>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+
+        {% else %}
+            <div class="p-4 text-center text-muted">
+                <i data-feather="inbox" class="me-50"></i> {% trans "No transactions yet." %}
+            </div>
+        {% endif %}
+
+        <div class="text-end mt-4">
+            <a href="{% url 'dashboard' object.id %}" class="btn btn-secondary">
+                <i data-feather="arrow-left" class="me-25"></i> {% trans "Back to Dashboard" %}
+            </a>
+        </div>
+    </div>
+{% endblock %}
+
+{% block additional_js %}
+    <script>
+        window.addEventListener("load", function () {
+            if (feather) feather.replace();
+        });
+    </script>
+{% endblock %}

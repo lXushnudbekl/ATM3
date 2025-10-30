@@ -1,0 +1,85 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Account Access</title>
+
+    <link rel="apple-touch-icon" href="{% static 'images/logo/bank3.png' %}">
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'images/logo/bank3.png' %}">
+
+
+    <!-- Vendor CSS -->
+    <link rel="stylesheet" href="{% static 'vendors/css/vendors.min.css' %}">
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+    <link rel="stylesheet" href="{% static 'css/bootstrap-extended.css' %}">
+    <link rel="stylesheet" href="{% static 'css/colors.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/themes/dark-layout.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages/authentication.css' %}">
+</head>
+
+<body class="horizontal-layout horizontal-menu blank-page navbar-floating footer-static" data-menu="horizontal-menu">
+<div class="app-content content">
+    <div class="content-overlay"></div>
+    <div class="content-wrapper">
+        <div class="content-body">
+            <div class="auth-wrapper auth-basic px-2">
+                <div class="auth-inner my-2">
+                    <div class="card mb-0">
+                        <div class="card-body text-center">
+
+                            <!-- Logo -->
+                            <a href="#" class="brand-logo d-inline-flex align-items-center justify-content-center mb-2">
+                                <img src="{% static 'images/logo/bank3.png' %}" alt="Bank Logo" height="55">
+                                <h2 class="brand-text text-primary ms-1">Bank System</h2>
+                            </a>
+
+                            <!-- Titles -->
+                            <h4 class="card-title mb-1">Account Access</h4>
+                            <p class="card-text mb-2">Enter your credentials to continue</p>
+
+                            <!-- Login Form -->
+                            <form method="POST" action="{% url 'login' %}" class="auth-login-form mt-2">
+                                {% csrf_token %}
+                                <div class="mb-1 text-start">
+                                    <label for="account-number" class="form-label">Account Number</label>
+                                    <input type="text" class="form-control" id="account-number" name="account_number"
+                                           placeholder="Enter your account number" required autofocus>
+                                </div>
+
+                                <div class="mb-1 text-start">
+                                    <label for="pin" class="form-label">PIN</label>
+                                    <div class="input-group input-group-merge form-password-toggle">
+                                        <input type="password" class="form-control form-control-merge"
+                                               id="pin" name="pin" placeholder="••••" required>
+                                        <span class="input-group-text cursor-pointer"><i data-feather="eye"></i></span>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Access Account</button>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="{% static 'vendors/js/vendors.min.js' %}"></script>
+<script src="{% static 'js/core/app-menu.js' %}"></script>
+<script src="{% static 'js/core/app.js' %}"></script>
+<script>
+    $(window).on('load', function () {
+        if (feather) feather.replace({width: 14, height: 14});
+    });
+</script>
+
+</body>
+</html>

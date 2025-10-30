@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block content %}
+<div class="content-header row">
+  <div class="content-header-left col-md-9 col-12 mb-2">
+    <div class="row breadcrumbs-top">
+      <div class="col-12">
+        <h2 class="content-header-title float-start mb-0">{% trans 'Pul o‘tkazish' %}</h2>
+        <div class="breadcrumb-wrapper">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a href="{% url 'dashboard' request.session.account_id %}">{% trans 'Asosiy' %}</a>
+            </li>
+            <li class="breadcrumb-item active">{% trans 'Pul o‘tkazish' %}</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="content-body">
+  <div class="row">
+    <div class="col-md-8 col-12">
+      <div class="card">
+        <div class="card-header">
+          <h4 class="card-title">{% trans 'Pul o‘tkazish maʼlumotlari' %}</h4>
+        </div>
+        <div class="card-body">
+          <form class="form" method="POST" action="{% url 'transfer' request.session.account_id %}">
+            {% csrf_token %}
+
+            {% if messages %}
+              <div class="mb-2">
+                {% for message in messages %}
+                  <div class="alert alert-{{ message.tags }} mb-1" role="alert">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="mb-1 row">
+              <label class="col-sm-3 col-form-label" for="id_receiver_account_number">
+                {% trans 'Qabul qiluvchi hisob raqami' %}
+              </label>
+              <div class="col-sm-9">
+                {{ form.receiver_account_number }}
+                {% if form.receiver_account_number.errors %}
+                  <div class="text-danger small mt-25">
+                    {{ form.receiver_account_number.errors.0 }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="mb-1 row">
+              <label class="col-sm-3 col-form-label" for="id_amount">
+                {% trans 'Miqdor (soʻmda)' %}
+              </label>
+              <div class="col-sm-9">
+                {{ form.amount }}
+                {% if form.amount.errors %}
+                  <div class="text-danger small mt-25">
+                    {{ form.amount.errors.0 }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="mt-2 d-flex justify-content-end">
+              <button type="submit" class="btn btn-primary me-1">
+                <i data-feather="send" class="me-25"></i> {% trans 'Pulni o‘tkazish' %}
+              </button>
+              <a href="{% url 'dashboard' request.session.account_id %}" class="btn btn-secondary">
+                {% trans 'Bekor qilish' %}
+              </a>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block additional_js %}
+<script>
+  // Feather ikonalarini yangilash
+  window.addEventListener("load", function () {
+    if (feather) feather.replace();
+  });
+</script>
+{% endblock %}
