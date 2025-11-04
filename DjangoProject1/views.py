@@ -1,6 +1,7 @@
 from django.contrib.auth.models import User
 from django.http import JsonResponse
 from decimal import Decimal, InvalidOperation
+from django.db.models import Q
 from django.db import transaction
 from django.views.generic.edit import FormView
 from django.views.generic import DetailView, TemplateView
@@ -19,8 +20,9 @@ from django.contrib.auth import authenticate, login
 from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
-from DjangoProject1.utils.helpers import PAGINATION_AMOUNT_TRANSFER_HISTORY,pagination_counter
-
+from DjangoProject1.utils.helpers import PAGINATION_AMOUNT_TRANSFER_HISTORY, pagination_counter
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Sum
 
 
 class LoginView(View):
@@ -48,79 +50,58 @@ class LoginView(View):
 login_view = LoginView.as_view()
 
 
+class BankAdminView(LoginRequiredMixin, View):
+    template_name = "bank_admin.html"
+
+    def get(self, request, *args, **kwargs):
+        # Faqat adminlar (staff yoki superuser) kiradi
+        if request.user.is_staff or request.user.is_superuser:
+            accounts = BankAccount.objects.all()
+
+            # Statistikalar
+            active_accounts = accounts.filter(is_active=True).count()
+            inactive_accounts = accounts.filter(is_active=False).count()
+            total_accounts = accounts.count()
+            total_balance = accounts.aggregate(Sum('balance'))['balance__sum'] or 0
+
+            context = {
+                "accounts": accounts,
+                "active_accounts": active_accounts,
+                "inactive_accounts": inactive_accounts,
+                "total_accounts": total_accounts,
+                "total_balance": total_balance,
+            }
+            return render(request, self.template_name, context)
+
+        # Oddiy user — dashboard sahifasiga qaytadi
+        return redirect("dashboard")
+
+
+bank_admin = BankAdminView.as_view()
+
+
+class ToggleAccountStatusView(LoginRequiredMixin, View):
+    """AJAX orqali accountni aktiv/deaktiv holatga o‘tkazadi"""
+
+    def post(self, request, pk):
+        if not (request.user.is_staff or request.user.is_superuser):
+            return JsonResponse({"error": _("Permission denied.")}, status=403)
+
+        account = get_object_or_404(BankAccount, pk=pk)
+        account.is_active = not account.is_active
+        account.save()
+
+        return JsonResponse({
+            "success": True,
+            "status": "active" if account.is_active else "inactive",
+        })
+
+
 class DashboardView(DetailView):
     model = User
     template_name = "dashboard.html"
 
-
-
 home = DashboardView.as_view()
-
-
-class BankTransferView(DetailView):
-    template_name = "bank_services/transfer.html"
-    form_class = TransactionForm
-
-    def form_valid(self, form):
-        sender_id = self.request.session.get("account_id")
-        if not sender_id:
-            messages.error(self.request, _("Sessiya muddati tugagan. Qaytadan tizimga kiring."))
-            return redirect("login")
-
-        # amount va receiver obyektini aniqlash
-        receiver = form.cleaned_data.get(
-            "receiver_account_number")  # clean() qaytargan BankAccount obyekti bo'lsa yaxshi
-        amount = form.cleaned_data.get("amount")
-
-        # ensure amount is Decimal
-        try:
-            amount = Decimal(amount)
-        except (InvalidOperation, TypeError):
-            messages.error(self.request, _("Noto'g'ri summa"))
-            return redirect("transfer", pk=sender_id)
-
-        if amount <= 0:
-            messages.error(self.request, _("Summa musbat bo'lishi kerak"))
-            return redirect("transfer", pk=sender_id)
-
-        # LOCK sender and receiver rows to avoid race conditions
-        try:
-            with transaction.atomic():
-                sender = BankAccount.objects.select_for_update().get(id=sender_id)
-                # If receiver is a BankAccount returned from clean(), keep it; otherwise fetch
-                if isinstance(receiver, BankAccount):
-                    receiver = BankAccount.objects.select_for_update().get(id=receiver.id)
-                else:
-                    receiver = BankAccount.objects.select_for_update().get(account_number=receiver)
-
-                if sender.balance < amount:
-                    messages.error(self.request, _("Balansingizda yetarli mablag‘ mavjud emas!"))
-                    return redirect("transfer", pk=sender_id)
-
-                # Update balances
-                sender.balance = sender.balance - amount
-                receiver.balance = receiver.balance + amount
-
-                # Save changes
-                sender.save()
-                receiver.save()
-
-                # Create transaction history
-                TransactionHistory.objects.create(
-                    sender=sender,
-                    receiver=receiver,
-                    amount=amount,
-                    action="transfer"
-                )
-        except BankAccount.DoesNotExist:
-            messages.error(self.request, _("Qabul qiluvchi topilmadi"))
-            return redirect("transfer", pk=sender_id)
-
-        messages.success(self.request, _(f"{amount} so'm {receiver.full_name} hisobiga muvaffaqiyatli o'tkazildi!"))
-        return redirect("dashboard", pk=sender_id)
-
-
-bank_transfer = BankTransferView.as_view()
 
 
 class TransactionHistoryView(ListView):
@@ -133,10 +114,8 @@ class TransactionHistoryView(ListView):
         pk = self.kwargs.get("pk")
         account = get_object_or_404(BankAccount, pk=pk)
 
-        # Foydalanuvchining barcha tranzaksiyalari (jo‘natuvchi yoki qabul qiluvchi sifatida)
         transactions = (
-            TransactionHistory.objects.filter(sender=account)
-            .union(TransactionHistory.objects.filter(receiver=account))
+            TransactionHistory.objects.filter(Q(sender=account) | Q(receiver=account))
             .order_by("-created_at")
         )
         return transactions
@@ -144,20 +123,15 @@ class TransactionHistoryView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         pk = self.kwargs.get("pk")
-        account = get_object_or_404(BankAccount, pk=pk)
+        account = get_object_or_404(User, pk=pk)
 
-        # Asosiy account (tranzaksiya uchun)
-        context["object"] = account
+        context["user"] = account
 
-        # Navbar uchun (masalan, session’dagi user)
         if "account_id" in self.request.session:
-            current_account = BankAccount.objects.get(id=self.request.session["account_id"])
+            current_account = User.objects.filter(id=self.request.session["account_id"]).first()
             context["current_account"] = current_account
         else:
             context["current_account"] = None
-
-        # Pagination uchun
-        context["start_count"] = pagination_counter(self) if hasattr(self, "pagination_counter") else None
 
         return context
 
@@ -165,9 +139,69 @@ class TransactionHistoryView(ListView):
 transaction_history = TransactionHistoryView.as_view()
 
 
+class DepositView(FormView):
+    template_name = "bank_services/deposit.html"
+    form_class = DepositForm
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        account_id = self.request.session.get("account_id")
+        if account_id:
+            account = BankAccount.objects.select_related("user").filter(id=account_id).first()
+            if account:
+                context["user"] = account.user
+        return context
+
+    def form_valid(self, form):
+        receiver_id = self.request.session.get("account_id")
+        if not receiver_id:
+            messages.error(self.request, _("Sessiya muddati tugagan. Qayta kiring."))
+            return redirect("login")
+
+        amount = form.cleaned_data.get("amount")
+        try:
+            amount = Decimal(amount)
+        except (InvalidOperation, TypeError):
+            messages.error(self.request, _("Noto‘g‘ri summa!"))
+            return redirect("deposit", pk=receiver_id)
+
+        if amount <= 0:
+            messages.error(self.request, _("Summa musbat bo‘lishi kerak"))
+            return redirect("deposit", pk=receiver_id)
+
+        with transaction.atomic():
+            account = BankAccount.objects.select_for_update().get(id=receiver_id)
+            balance_before = account.balance
+            account.balance += amount
+            account.save()
+
+            TransactionHistory.objects.create(
+                receiver=account,
+                amount=amount,
+                action="deposit",
+                balance_before=balance_before,
+                balance_after=account.balance
+            )
+
+        messages.success(self.request, _(f"Siz {amount} $ qo‘ydingiz!"))
+        return redirect("dashboard", pk=receiver_id)
+
+
+deposit_money = DepositView.as_view()
+
+
 class WithdrawView(FormView):
     template_name = "bank_services/withdraw.html"
     form_class = WithdrawForm
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        account_id = self.request.session.get("account_id")
+        if account_id:
+            account = BankAccount.objects.select_related("user").filter(id=account_id).first()
+            if account:
+                context["user"] = account.user
+        return context
 
     def form_valid(self, form):
         sender_id = self.request.session.get("account_id")
@@ -176,11 +210,10 @@ class WithdrawView(FormView):
             return redirect("login")
 
         amount = form.cleaned_data.get("amount")
-
         try:
             amount = Decimal(amount)
         except (InvalidOperation, TypeError):
-            messages.error(self.request, _("Noto'g'ri summa!"))
+            messages.error(self.request, _("Noto‘g‘ri summa!"))
             return redirect("withdraw", pk=sender_id)
 
         if amount <= 0:
@@ -194,13 +227,16 @@ class WithdrawView(FormView):
                 messages.error(self.request, _("Balansingizda yetarli mablag‘ yo‘q!"))
                 return redirect("withdraw", pk=sender_id)
 
+            balance_before = account.balance
             account.balance -= amount
             account.save()
 
             TransactionHistory.objects.create(
                 sender=account,
                 amount=amount,
-                action="withdraw"
+                action="withdraw",
+                balance_before=balance_before,
+                balance_after=account.balance
             )
 
         messages.success(self.request, _(f"Siz {amount} $ yechib oldingiz!"))
@@ -210,44 +246,90 @@ class WithdrawView(FormView):
 withdraw_money = WithdrawView.as_view()
 
 
-class DepositView(FormView):
-    template_name = "bank_services/deposit.html"
-    form_class = DepositForm
+class BankTransferView(FormView):
+    template_name = "bank_services/transfer.html"
+    form_class = TransactionForm
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        account_id = self.request.session.get("account_id")
+        if account_id:
+            account = BankAccount.objects.select_related("user").filter(id=account_id).first()
+            if account:
+                context["user"] = account.user
+        return context
 
     def form_valid(self, form):
-        receiver_id = self.request.session.get("account_id")
-        if not receiver_id:
-            messages.error(self.request, _("Sessiya muddati tugagan. Qayta kiring."))
+        sender_id = self.request.session.get("account_id")
+        if not sender_id:
+            messages.error(self.request, _("Sessiya muddati tugagan. Qayta tizimga kiring."))
             return redirect("login")
 
+        receiver = form.cleaned_data.get("receiver_account_number")
         amount = form.cleaned_data.get("amount")
 
         try:
             amount = Decimal(amount)
         except (InvalidOperation, TypeError):
-            messages.error(self.request, _("Noto'g'ri summa!"))
-            return redirect("deposit", pk=receiver_id)
+            messages.error(self.request, _("Noto‘g‘ri summa"))
+            return redirect("transfer", pk=sender_id)
 
         if amount <= 0:
             messages.error(self.request, _("Summa musbat bo‘lishi kerak"))
-            return redirect("deposit", pk=receiver_id)
+            return redirect("transfer", pk=sender_id)
 
-        with transaction.atomic():
-            account = BankAccount.objects.select_for_update().get(id=receiver_id)
-            account.balance += amount
-            account.save()
+        try:
+            with transaction.atomic():
+                sender = BankAccount.objects.select_for_update().get(id=sender_id)
 
-            TransactionHistory.objects.create(
-                receiver=account,
-                amount=amount,
-                action="deposit"
-            )
+                if isinstance(receiver, BankAccount):
+                    receiver = BankAccount.objects.select_for_update().get(id=receiver.id)
+                else:
+                    receiver = BankAccount.objects.select_for_update().get(account_number=receiver)
 
-        messages.success(self.request, _(f"Siz {amount} $ qo‘ydingiz!"))
-        return redirect("dashboard", pk=receiver_id)
+                if sender.balance < amount:
+                    messages.error(self.request, _("Balansingizda yetarli mablag‘ mavjud emas!"))
+                    return redirect("transfer", pk=sender_id)
+
+                sender_balance_before = sender.balance
+                receiver_balance_before = receiver.balance
+
+                sender.balance -= amount
+                receiver.balance += amount
+
+                sender.save()
+                receiver.save()
+
+                TransactionHistory.objects.create(
+                    sender=sender,
+                    receiver=receiver,
+                    amount=amount,
+                    action="transfer",
+                    balance_before=sender_balance_before,
+                    balance_after=sender.balance
+                )
+
+                TransactionHistory.objects.create(
+                    sender=sender,
+                    receiver=receiver,
+                    amount=amount,
+                    action="receive",
+                    balance_before=receiver_balance_before,
+                    balance_after=receiver.balance
+                )
+
+        except BankAccount.DoesNotExist:
+            messages.error(self.request, _("Qabul qiluvchi topilmadi"))
+            return redirect("transfer", pk=sender_id)
+
+        messages.success(
+            self.request,
+            _(f"{amount} $ {receiver.full_name} hisobiga muvaffaqiyatli o‘tkazildi!")
+        )
+        return redirect("dashboard", pk=sender_id)
 
 
-deposit_money = DepositView.as_view()
+bank_transfer = BankTransferView.as_view()
 
 
 @method_decorator(csrf_protect, name='dispatch')

@@ -1,68 +1,101 @@
 {% extends "base.html" %}
 {% load static i18n %}
+
 {% block content %}
+<div style="margin-top: -100px">
+    <h4 class="mb-4">{% trans "Transaction History" %}</h4>
 
-    <div style="margin-top: -100px">
-        <h4 class="mb-4">{% trans "Transaction History" %}</h4>
+    {% if transactions %}
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>{% trans "Date" %}</th>
+                        <th>{% trans "Action" %}</th>
+                        <th>{% trans "Amount" %}</th>
+                        <th>{% trans "Before" %}</th>
+                        <th>{% trans "After" %}</th>
+                        <th>{% trans "Sender" %}</th>
+                        <th>{% trans "Receiver" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ tx.created_at|date:"Y-m-d H:i" }}</td>
 
-        {% if transactions %}
-            <div class="row">
-                {% for tx in transactions %}
-                    <div class="col-md-6 mb-3">
-                        <div class="card shadow-sm p-3">
-                            <h5 class="mb-2">
+                            <!-- Action turi -->
+                            <td>
                                 {% if tx.action == "withdraw" %}
-                                    <span class="text-danger">-{{ tx.amount }} $</span>
+                                    <span class="badge bg-danger">{% trans "Withdraw" %}</span>
                                 {% elif tx.action == "deposit" %}
-                                    <span class="text-success">+{{ tx.amount }} $</span>
+                                    <span class="badge bg-success">{% trans "Deposit" %}</span>
                                 {% else %}
-                                    <span>{{ tx.amount }} $</span>
+                                    <span class="badge bg-primary">{% trans "Transfer" %}</span>
                                 {% endif %}
-                            </h5>
+                            </td>
 
-                            <div class="mb-2">
-                                <small class="text-muted">{% trans "Sender" %}:</small><br>
+                            <!-- Amount -->
+                            <td>
+                                {% if tx.action == "withdraw" %}
+                                    <span class="text-danger fw-bold">−{{ tx.amount }} $</span>
+                                {% elif tx.action == "deposit" %}
+                                    <span class="text-success fw-bold">+{{ tx.amount }} $</span>
+                                {% else %}
+                                    <span class="text-primary fw-bold">{{ tx.amount }} $</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Before / After -->
+                            <td>{{ tx.balance_before|default:"—" }} $</td>
+                            <td>{{ tx.balance_after|default:"—" }} $</td>
+
+                            <!-- Sender -->
+                            <td>
                                 {% if tx.sender %}
                                     {{ tx.sender.full_name }}<br>
                                     <small class="text-muted">{{ tx.sender.account_number }}</small>
                                 {% else %}
                                     <span class="text-muted">—</span>
                                 {% endif %}
-                            </div>
+                            </td>
 
-                            <div>
-                                <small class="text-muted">{% trans "Receiver" %}:</small><br>
+                            <!-- Receiver -->
+                            <td>
                                 {% if tx.receiver %}
                                     {{ tx.receiver.full_name }}<br>
                                     <small class="text-muted">{{ tx.receiver.account_number }}</small>
                                 {% else %}
                                     <span class="text-muted">—</span>
                                 {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
-
-
-        {% else %}
-            <div class="p-4 text-center text-muted">
-                <i data-feather="inbox" class="me-50"></i> {% trans "No transactions yet." %}
-            </div>
-        {% endif %}
-
-        <div class="text-end mt-4">
-            <a href="{% url 'dashboard' object.id %}" class="btn btn-secondary">
-                <i data-feather="arrow-left" class="me-25"></i> {% trans "Back to Dashboard" %}
-            </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
+        {% include "pagination.html" %}
+    {% else %}
+        <div class="p-4 text-center text-muted">
+            <i data-feather="inbox" class="me-50"></i> {% trans "No transactions yet." %}
+        </div>
+    {% endif %}
+
+    <!-- 🔙 Back button -->
+    <div class="text-end mt-4">
+        <a href="{% url 'dashboard' user.id %}" class="btn btn-secondary">
+            <i data-feather="arrow-left" class="me-25"></i> {% trans "Back to Dashboard" %}
+        </a>
     </div>
+</div>
 {% endblock %}
 
 {% block additional_js %}
-    <script>
-        window.addEventListener("load", function () {
-            if (feather) feather.replace();
-        });
-    </script>
+<script>
+    window.addEventListener("load", function () {
+        if (feather) feather.replace();
+    });
+</script>
 {% endblock %}

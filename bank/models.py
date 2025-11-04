@@ -3,6 +3,7 @@ from django.db import models
 
 
 class BankAccount(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="bank_account", default="")
     account_number = models.CharField(max_length=20, unique=True)
     pin = models.CharField(max_length=4)
     full_name = models.CharField(max_length=100, blank=True, null=True)
@@ -10,38 +11,27 @@ class BankAccount(models.Model):
     is_active = models.BooleanField(default=True)  # 🔹 yangi maydon
 
     def __str__(self):
-        return f"{self.full_name} ({self.account_number})"
+        return f"{self.full_name or self.user.username} ({self.account_number})"
 
 
 class TransactionHistory(models.Model):
-    """Pul o‘tkazmalar, yechish va qo‘yish tarixi"""
+    ACTION_CHOICES = [
+        ("deposit", "Deposit"),
+        ("withdraw", "Withdraw"),
+        ("transfer", "Transfer"),
+    ]
+
     sender = models.ForeignKey(
-        BankAccount,
-        on_delete=models.CASCADE,
-        related_name="sent_transactions",
-        null=True, blank=True
+        BankAccount, on_delete=models.SET_NULL, null=True, blank=True, related_name="sent_transactions"
     )
     receiver = models.ForeignKey(
-        BankAccount,
-        on_delete=models.CASCADE,
-        related_name="received_transactions",
-        null=True, blank=True
+        BankAccount, on_delete=models.SET_NULL, null=True, blank=True, related_name="received_transactions"
     )
     amount = models.DecimalField(max_digits=12, decimal_places=2)
+    action = models.CharField(max_length=20, choices=ACTION_CHOICES)
+    balance_before = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    balance_after = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    ACTION_CHOICES = [
-        ("transfer", "Transfer Money"),
-        ("withdraw", "Withdraw Cash"),
-        ("deposit", "Deposit Money"),
-    ]
-    action = models.CharField(max_length=20, choices=ACTION_CHOICES, default="transfer")
-
     def __str__(self):
-        if self.action == "transfer":
-            return f"{self.sender.full_name} → {self.receiver.full_name} ({self.amount} so'm)"
-        elif self.action == "withdraw":
-            return f"{self.sender.full_name} withdrew {self.amount} so'm"
-        elif self.action == "deposit":
-            return f"{self.receiver.full_name} deposited {self.amount} so'm"
-        return str(self.id)
+        return f"{self.action.title()} - {self.amount}$ ({self.created_at.strftime('%Y-%m-%d %H:%M')})"

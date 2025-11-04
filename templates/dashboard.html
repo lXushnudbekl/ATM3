@@ -1,380 +1,204 @@
+{% extends "base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=0,minimal-ui">
-    <meta name="description"
-          content="Vuexy admin is super flexible, powerful, clean & modern responsive bootstrap admin template with unlimited possibilities.">
-    <meta name="keywords"
-          content="admin template, Vuexy admin template, dashboard template, responsive admin template, web app">
-    <meta name="author" content="PIXINVENT">
-    <title>Account Settings - SecureBank</title>
-    <link rel="apple-touch-icon" href="{% static 'images/logo/bank3.png' %}">
-    <link rel="shortcut icon" type="image/x-icon" href="{% static 'images/logo/bank3.png' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+{% block content %}
 
-    <!-- BEGIN: Vendor CSS-->
-    <link rel="stylesheet" type="text/css" href="{% static 'vendors/css/vendors.min.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'vendors/css/forms/select/select2.min.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'vendors/css/animate/animate.min.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'vendors/css/extensions/sweetalert2.min.css' %}">
-    <!-- END: Vendor CSS-->
+    <div class="app-content content" style="margin-top: -295px;">
+        <div class="content-wrapper container-xxl p-0">
+            <div class="content-body">
+                <section id="account-settings">
+                    <div class="card shadow border-1 overflow-hidden" style="border-radius: 10px;">
+                        <!-- Gradient Header -->
+                        <div style="background: linear-gradient(to right, #0061ff, #00c6ff); padding: 20px; color: white;">
+                            <div class="flex flex-col space-y-1.5 p-6 bg-gradient-to-r from-banking-primary to-banking-secondary text-white rounded-t-lg">
+                                <h3 class="text-2xl font-semibold leading-none tracking-tight flex items-center space-x-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                         viewBox="0 0 24 24" fill="none"
+                                         stroke="white" stroke-width="2" stroke-linecap="round"
+                                         stroke-linejoin="round" class="lucide lucide-dollar-sign h-5 w-5">
+                                        <line x1="12" x2="12" y1="2" y2="22"></line>
+                                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                    </svg>
+                                    <span class="text-white">Account Balance</span>
+                                </h3>
+                                <p class="text-sm text-white/90">
+                                    Account: {{ user.bank_account.account_number }}
+                                    {% if user.bank_account.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Deactivated</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="text-center py-3 bg-white">
+                            <h2 class="fw-bolder mb-0" style="color: #2e3a59;">${{ user.bank_account.balance }}</h2>
+                            <small class="text-muted">Available Balance</small>
+                        </div>
+                    </div>
 
-    <!-- BEGIN: Theme CSS-->
-    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap-extended.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/colors.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/components.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/themes/dark-layout.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/themes/bordered-layout.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/themes/semi-dark-layout.css' %}">
-    <!-- END: Theme CSS-->
+                    <!-- Quick Actions -->
+                    <div class="d-flex flex-wrap gap-4 justify-content-center mt-3">
+                        {% if user.bank_account.is_active %}
 
-    <!-- BEGIN: Page CSS-->
-    <link rel="stylesheet" type="text/css" href="{% static 'css/core/menu/menu-types/horizontal-menu.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/plugins/extensions/ext-component-sweet-alerts.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/plugins/forms/form-validation.css' %}">
-    <link rel="stylesheet" type="text/css" href={% static 'css/pages/ui-feather.css' %}>
-    <!-- END: Page CSS-->
+                            <!-- Withdraw -->
+                            <div class="card shadow border-1 overflow-hidden"
+                                 style="width: 260px; height: 230px; border-radius: 10px;">
+                                <a href="{% url 'withdraw' object.id %}"
+                                   class="d-flex align-items-center justify-content-center bg-white flex-column flex-fill text-decoration-none"
+                                   style="cursor: pointer; height: calc(100% - 80px); transition: all 0.2s ease; color: inherit;">
+                                    <div class="icon-circle d-flex align-items-center justify-content-center mb-2"
+                                         style="width: 100px; height: 100px; border-radius: 50%; background: rgba(0,97,255,0.1); box-shadow: 0 3px 6px rgba(0,0,0,0.1);">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                             fill="none" stroke="currentColor" stroke-width="2"
+                                             stroke-linecap="round" stroke-linejoin="round"
+                                             class="lucide lucide-minus h-8 w-8 text-banking-danger">
+                                            <path d="M5 12h14"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="mt-1 fw-semibold text-primary mb-0">Withdraw Cash</p>
+                                </a>
+                            </div>
 
-    <!-- BEGIN: Custom CSS-->
-    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
-    <!-- END: Custom CSS-->
-</head>
-<body class="horizontal-layout horizontal-menu content-left-sidebar navbar-floating footer-static">
-{% include 'includes/navbar.html' %}
-<div class="app-content content " style="margin-top: -160px;">
-    <div class="content-wrapper container-xxl p-0">
-        <div class="content-body">
+                            <!-- Deposit -->
+                            <div class="card shadow border-1 overflow-hidden"
+                                 style="width: 260px; height: 230px; border-radius: 10px;">
+                                <a href="{% url 'deposit' object.id %}"
+                                   class="d-flex align-items-center justify-content-center bg-white flex-column flex-fill text-decoration-none"
+                                   style="cursor:pointer; height: calc(100% - 80px); color:inherit;">
+                                    <div class="icon-circle d-flex align-items-center justify-content-center mb-2"
+                                         style="width: 100px; height: 100px; border-radius: 50%; background: rgba(0,97,255,0.1); box-shadow:0 3px 6px rgba(0,0,0,0.1);">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                             fill="none" stroke="currentColor" stroke-width="2"
+                                             stroke-linecap="round" stroke-linejoin="round"
+                                             class="lucide lucide-plus h-8 w-8 text-banking-success">
+                                            <path d="M5 12h14"></path>
+                                            <path d="M12 5v14"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="mt-2 fw-semibold text-primary mb-0">Deposit Money</p>
+                                </a>
+                            </div>
 
-            <div class="row d-flex justify-content-between">
-                <!-- Logo chapda -->
+                            <!-- Transfer -->
+                            <div class="card shadow border-1 overflow-hidden"
+                                 style="width: 260px; height: 230px; border-radius: 10px;">
+                                <a href="{% url 'transfer' object.id %}"
+                                   class="d-flex align-items-center justify-content-center bg-white flex-column flex-fill text-decoration-none"
+                                   style="cursor:pointer; height: calc(100% - 80px); color:inherit;">
+                                    <div class="icon-circle d-flex align-items-center justify-content-center mb-2"
+                                         style="width: 100px; height: 100px; border-radius: 50%; background: rgba(0,97,255,0.1); box-shadow:0 3px 6px rgba(0,0,0,0.1);">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                             fill="none" stroke="currentColor" stroke-width="2"
+                                             stroke-linecap="round" stroke-linejoin="round"
+                                             class="lucide lucide-send h-8 w-8 text-banking-secondary">
+                                            <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path>
+                                            <path d="m21.854 2.147-10.94 10.939"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="mt-2 fw-semibold text-primary mb-0">Transfer Money</p>
+                                </a>
+                            </div>
 
+                            <!-- History -->
+                            <div class="card shadow border-1 overflow-hidden"
+                                 style="width: 260px; height: 230px; border-radius: 10px;">
+                                <a href="{% url 'transaction_history' object.id %}"
+                                   class="d-flex align-items-center justify-content-center bg-white flex-column flex-fill text-decoration-none"
+                                   style="cursor:pointer; height: calc(100% - 80px); color:inherit;">
+                                    <div class="icon-circle d-flex align-items-center justify-content-center mb-2"
+                                         style="width: 100px; height: 100px; border-radius: 50%; background: rgba(0,97,255,0.1); box-shadow:0 3px 6px rgba(0,0,0,0.1);">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                             fill="none" stroke="currentColor" stroke-width="2"
+                                             stroke-linecap="round" stroke-linejoin="round"
+                                             class="lucide lucide-history h-8 w-8 text-banking-primary">
+                                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                                            <path d="M3 3v5h5"></path>
+                                            <path d="M12 7v5l4 2"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="mt-2 fw-semibold text-primary mb-0">View Details</p>
+                                </a>
+                            </div>
+
+                            </div>
+
+                            <!-- Quick Withdrawal -->
+                            <div class="card border-1 bg-card text-card-foreground ">
+                                <div class="rounded-lg  ms-3" style="margin-top: -15px">
+                                    <div class="flex flex-col space-y-1.5 p-6 border-b pl-6 pt-3">
+                                        <h3 class="text-2xl font-semibold leading-none tracking-tight">Quick
+                                            Withdrawal</h3>
+                                        <p class="text-sm text-gray-500">Select an amount for fast withdrawal</p>
+                                    </div>
+                                    <div class="p-2 pt-0">
+                                        <div class="d-flex flex-wrap justify-content-center gap-3">
+
+                                            <button data-bs-toggle="modal" data-bs-target="#modal1"
+                                                    class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
+                                                    style="min-width: 120px; border-radius: 10px; color: #000;">
+                                                $20
+                                            </button>
+
+                                            <button data-bs-toggle="modal" data-bs-target="#modal1"
+                                                    class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
+                                                    style="min-width: 120px; border-radius: 10px; color: #000;">
+                                                $40
+                                            </button>
+
+                                            <button data-bs-toggle="modal" data-bs-target="#modal1"
+                                                    class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
+                                                    style="min-width: 120px; border-radius: 10px; color: #000;">
+                                                $60
+                                            </button>
+
+                                            <button data-bs-toggle="modal" data-bs-target="#modal1"
+                                                    class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
+                                                    style="min-width: 120px; border-radius: 10px; color: #000;">
+                                                $100
+                                            </button>
+
+                                            <button data-bs-toggle="modal" data-bs-target="#modal1"
+                                                    class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
+                                                    style="min-width: 120px; border-radius: 10px; color: #000;">
+                                                $200
+                                            </button>
+
+                                            <button data-bs-toggle="modal" data-bs-target="#modal1"
+                                                    class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
+                                                    style="min-width: 120px; border-radius: 10px; color: #000;">
+                                                $500
+                                            </button>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                </section>
             </div>
-
-            <section id="account-settings">
-                <div class="card shadow border-1 overflow-hidden" style="border-radius: 10px;">
-                    <!-- Gradient Header -->
-                    <div style="background: linear-gradient(to right, #0061ff, #00c6ff); padding: 20px; color: white;">
-                        <div class="flex flex-col space-y-1.5 p-6 bg-gradient-to-r from-banking-primary to-banking-secondary text-white rounded-t-lg">
-                            <h3 class="text-2xl font-semibold leading-none tracking-tight flex items-center space-x-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                     viewBox="0 0 24 24" fill="none"
-                                     stroke="white" stroke-width="2" stroke-linecap="round"
-                                     stroke-linejoin="round" class="lucide lucide-dollar-sign h-5 w-5">
-                                    <line x1="12" x2="12" y1="2" y2="22"></line>
-                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                                </svg>
-                                <span class="text-white ">Account Balance</span>
-                            </h3>
-                            <p class="text-sm text-white/90">Account: {{ object.account_number }}</p>
-                        </div>
-                    </div>
-                    <div class="text-center py-3 bg-white">
-                        <h2 class="fw-bolder mb-0" style="color: #2e3a59;">${{ object.balance }}</h2>
-                        <small class="text-muted">Available Balance</small>
-                    </div>
-
-                </div>
-                <!-- Bootstrap 5 modal example -->
-
-                <div class="d-flex flex-wrap gap-4 justify-content-center mt-3">
-                    <!-- Card 1: Withdraw Cash -->
-                    <div class="card shadow border-1 overflow-hidden"
-                         style="width: 260px; height: 230px; border-radius: 10px;">
-                        <a href="{% url 'withdraw' object.id %}"
-                           class="d-flex align-items-center justify-content-center bg-white flex-column flex-fill text-decoration-none"
-                           style="cursor: pointer; height: calc(100% - 80px); transition: all 0.2s ease; color: inherit;">
-                            <div class="icon-circle d-flex align-items-center justify-content-center mb-2"
-                                 style="width: 100px; height: 100px; border-radius: 50%;
-                    background: rgba(0, 97, 255, 0.1);
-                    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                     fill="none" stroke="currentColor" stroke-width="2"
-                                     stroke-linecap="round" stroke-linejoin="round"
-                                     class="lucide lucide-minus h-8 w-8 text-banking-danger">
-                                    <path d="M5 12h14"></path>
-                                </svg>
-                            </div>
-                            <p class="mt-1 fw-semibold text-primary mb-0">Withdraw Cash</p>
-                        </a>
-                    </div>
-
-
-                    <!-- Card 2 -->
-                    <div class="card shadow border-1 overflow-hidden"
-                         style="width: 260px; height: 230px; border-radius: 10px;">
-                        <a href="{% url 'deposit' object.id %}"
-                           class="d-flex align-items-center justify-content-center bg-white flex-column flex-fill text-decoration-none"
-                           style="cursor:pointer; height: calc(100% - 80px); color:inherit;">
-                            <div class="icon-circle d-flex align-items-center justify-content-center mb-2"
-                                 style="width: 100px; height: 100px; border-radius: 50%; background: rgba(0,97,255,0.1); box-shadow:0 3px 6px rgba(0,0,0,0.1);">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                     stroke-linejoin="round" class="lucide lucide-plus h-8 w-8 text-banking-success">
-                                    <path d="M5 12h14"></path>
-                                    <path d="M12 5v14"></path>
-                                </svg>
-                            </div>
-                            <p class="mt-2 fw-semibold text-primary mb-0">Deposit Money</p>
-                        </a>
-                    </div>
-
-                    <!-- Card 3 -->
-                    <div class="card shadow border-1 overflow-hidden"
-                         style="width: 260px; height: 230px; border-radius: 10px;">
-                        <a href="{% url 'transfer' object.id %}"
-                           class="d-flex align-items-center justify-content-center bg-white flex-column flex-fill text-decoration-none"
-                           style="cursor:pointer; height: calc(100% - 80px); color:inherit;">
-                            <div class="icon-circle d-flex align-items-center justify-content-center mb-2"
-                                 style="width: 100px; height: 100px; border-radius: 50%; background: rgba(0,97,255,0.1); box-shadow:0 3px 6px rgba(0,0,0,0.1);">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                     fill="none" stroke="currentColor" stroke-width="2"
-                                     stroke-linecap="round" stroke-linejoin="round"
-                                     class="lucide lucide-send h-8 w-8 text-banking-secondary">
-                                    <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path>
-                                    <path d="m21.854 2.147-10.94 10.939"></path>
-                                </svg>
-                            </div>
-                            <p class="mt-2 fw-semibold text-primary mb-0">Transfer Money</p>
-                        </a>
-                    </div>
-
-
-                    <!-- Card 4 -->
-                    <div class="card shadow border-1 overflow-hidden"
-                         style="width: 260px; height: 230px; border-radius: 10px;">
-                        <a href="{% url 'transaction_history' object.id %}"
-                           class="d-flex align-items-center justify-content-center bg-white flex-column flex-fill text-decoration-none"
-                           style="cursor:pointer; height: calc(100% - 80px); color:inherit;">
-                            <div class="icon-circle d-flex align-items-center justify-content-center mb-2"
-                                 style="width: 100px; height: 100px; border-radius: 50%; background: rgba(0,97,255,0.1); box-shadow:0 3px 6px rgba(0,0,0,0.1);">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                     fill="none" stroke="currentColor" stroke-width="2"
-                                     stroke-linecap="round" stroke-linejoin="round"
-                                     class="lucide lucide-history h-8 w-8 text-banking-primary">
-                                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-                                    <path d="M3 3v5h5"></path>
-                                    <path d="M12 7v5l4 2"></path>
-                                </svg>
-                            </div>
-                            <p class="mt-2 fw-semibold text-primary mb-0">View Details</p>
-                        </a>
-                    </div>
-
-                </div>
-
-
-                <!-- 🔽 Modallar -->
-
-                <!-- Admin Modal -->
-                <div class="modal fade" id="adminModal" tabindex="-1" aria-labelledby="adminModalLabel"
-                     aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content shadow-lg">
-                            <div class="modal-header bg-info text-white">
-                                <h5 class="modal-title" id="adminModalLabel">Admin ma'lumotlari</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                        aria-label="Yopish"></button>
-                            </div>
-
-                            <form id="adminLoginForm" method="post" novalidate>
-                                <!-- CSRF token for safety (also we will send it in AJAX header) -->
-                                {% csrf_token %}
-
-                                <div class="modal-body">
-                                    <div id="adminFormAlert" class="alert d-none" role="alert"></div>
-
-                                    <div class="mb-3">
-                                        <label for="admin-username" class="form-label">Username</label>
-                                        <input type="text" class="form-control" id="admin-username" name="username"
-                                               required autocomplete="username">
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label for="admin-password" class="form-label">Password</label>
-                                        <input type="password" class="form-control" id="admin-password" name="password"
-                                               required autocomplete="current-password">
-                                    </div>
-                                </div>
-
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Yopish
-                                    </button>
-                                    <button id="adminLoginBtn" type="submit" class="btn btn-info text-white">
-                                        <span id="adminBtnText">Kirish</span>
-                                        <span id="adminBtnSpinner" class="spinner-border spinner-border-sm d-none"
-                                              role="status" aria-hidden="true"></span>
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card border-1 bg-card text-card-foreground ">
-                    <div class="rounded-lg  ms-3" style="margin-top: -15px">
-                        <div class="flex flex-col space-y-1.5 p-6 border-b pl-6 pt-3">
-                            <h3 class="text-2xl font-semibold leading-none tracking-tight">Quick Withdrawal</h3>
-                            <p class="text-sm text-gray-500">Select an amount for fast withdrawal</p>
-                        </div>
-                        <div class="p-2 pt-0">
-                            <div class="d-flex flex-wrap justify-content-center gap-3">
-
-                                <button data-bs-toggle="modal" data-bs-target="#modal1"
-                                        class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
-                                        style="min-width: 120px; border-radius: 10px; color: #000;">
-                                    $20
-                                </button>
-
-                                <button data-bs-toggle="modal" data-bs-target="#modal1"
-                                        class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
-                                        style="min-width: 120px; border-radius: 10px; color: #000;">
-                                    $40
-                                </button>
-
-                                <button data-bs-toggle="modal" data-bs-target="#modal1"
-                                        class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
-                                        style="min-width: 120px; border-radius: 10px; color: #000;">
-                                    $60
-                                </button>
-
-                                <button data-bs-toggle="modal" data-bs-target="#modal1"
-                                        class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
-                                        style="min-width: 120px; border-radius: 10px; color: #000;">
-                                    $100
-                                </button>
-
-                                <button data-bs-toggle="modal" data-bs-target="#modal1"
-                                        class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
-                                        style="min-width: 120px; border-radius: 10px; color: #000;">
-                                    $200
-                                </button>
-
-                                <button data-bs-toggle="modal" data-bs-target="#modal1"
-                                        class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
-                                        style="min-width: 120px; border-radius: 10px; color: #000;">
-                                    $500
-                                </button>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </section>
         </div>
     </div>
-</div>
 
+    <!-- Scripts -->
+    <script src="{% static 'vendors/js/vendors.min.js' %}"></script>
+    <script src="{% static 'vendors/js/forms/select/select2.full.min.js' %}"></script>
+    <script src="{% static 'vendors/js/extensions/sweetalert2.all.min.js' %}"></script>
+    <script src="{% static 'js/core/app-menu.js' %}"></script>
+    <script src="{% static 'js/core/app.js' %}"></script>
+    <script src="{% static 'js/scripts/ui/ui-feather.js' %}"></script>
 
-<!-- BEGIN: Vendor JS-->
-<script src="{% static 'vendors/js/vendors.min.js' %}"></script>
-<script src="{% static 'vendors/js/forms/select/select2.full.min.js' %}"></script>
-<script src="{% static 'vendors/js/extensions/sweetalert2.all.min.js' %}"></script>
-<!-- END: Vendor JS-->
-
-<!-- BEGIN: Theme JS-->
-<script src="{% static 'js/core/app-menu.js' %}"></script>
-<script src="{% static 'js/core/app.js' %}"></script>
-<script src="{% static 'js/scripts/ui/ui-feather.js' %}"></script>
-<!-- END: Theme JS-->
-<script>
-    // Helper: CSRF token olish (agar base templateda meta yoki form orqali berdik)
-    function getCsrfToken() {
-        // 1) agar meta mavjud bo'lsa
-        const meta = document.querySelector('meta[name="csrf-token"]');
-        if (meta) return meta.getAttribute('content');
-
-        // 2) yoki Django template {% csrf_token %} form ichida qoygan inputdan olish
-        const csrfInput = document.querySelector('#adminLoginForm input[name="csrfmiddlewaretoken"]');
-        if (csrfInput) return csrfInput.value;
-
-        return '';
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
-        const form = document.getElementById('adminLoginForm');
-        const alertBox = document.getElementById('adminFormAlert');
-        const btn = document.getElementById('adminLoginBtn');
-        const btnText = document.getElementById('adminBtnText');
-        const btnSpinner = document.getElementById('adminBtnSpinner');
-
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            // Clear previous messages
-            alertBox.classList.add('d-none');
-            alertBox.classList.remove('alert-danger', 'alert-success');
-
-            const username = document.getElementById('admin-username').value.trim();
-            const password = document.getElementById('admin-password').value;
-
-            if (!username || !password) {
-                alertBox.classList.remove('d-none');
-                alertBox.classList.add('alert-danger');
-                alertBox.textContent = 'Iltimos, username va parolni to‘ldiring.';
-                return;
-            }
-
-            // Disable button, show spinner
-            btn.disabled = true;
-            btnText.classList.add('opacity-50');
-            btnSpinner.classList.remove('d-none');
-
-            const csrfToken = getCsrfToken();
-
-            fetch("{% url 'admin_modal_login' %}", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRFToken": csrfToken,
-                    "X-Requested-With": "XMLHttpRequest"
-                },
-                body: JSON.stringify({username: username, password: password})
-            })
-                .then(response => response.json())
-                .then(data => {
-                    btn.disabled = false;
-                    btnText.classList.remove('opacity-50');
-                    btnSpinner.classList.add('d-none');
-
-                    if (data.success) {
-                        // show success, then redirect
-                        alertBox.classList.remove('d-none');
-                        alertBox.classList.add('alert-success');
-                        alertBox.textContent = data.message || 'Success';
-
-                        // close modal and redirect (short delay for UX)
-                        setTimeout(function () {
-                            // hide modal (Bootstrap 5)
-                            const adminModal = bootstrap.Modal.getInstance(document.getElementById('adminModal'));
-                            if (adminModal) adminModal.hide();
-
-                            // redirect
-                            window.location.href = data.redirect || '/admin/';
-                        }, 600);
-                    } else {
-                        // show error
-                        alertBox.classList.remove('d-none');
-                        alertBox.classList.add('alert-danger');
-                        alertBox.textContent = data.error || 'Authentication failed';
-                    }
-                })
-                .catch(err => {
-                    btn.disabled = false;
-                    btnText.classList.remove('opacity-50');
-                    btnSpinner.classList.add('d-none');
-
-                    alertBox.classList.remove('d-none');
-                    alertBox.classList.add('alert-danger');
-                    alertBox.textContent = 'Server bilan bog\'lanishda xato yuz berdi.';
-                    console.error(err);
+    <!-- Admin Button Handler -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const adminButton = document.getElementById('adminButton');
+            if (adminButton) {
+                adminButton.addEventListener('click', function () {
+                    window.location.href = "{% url 'bank_admin' user.id %}";
                 });
+            }
         });
-    });
-</script>
-</body>
-</html>
+
+    </script>
+
+{% endblock %}

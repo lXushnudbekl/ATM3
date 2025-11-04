@@ -2,25 +2,30 @@
 {% load i18n %}
 
 {% block content %}
-<div class="container mt-5">
-    <div class="card shadow-sm" style="max-width: 500px; margin: auto;">
-        <div class="card-body">
-            <h3 class="text-center mb-4">🏧 Withdraw Cash</h3>
-
-            <form method="post">
-                {% csrf_token %}
+    <div class="container mt-5">
+        <div class="card shadow-sm" style="max-width: 500px; margin: auto;">
+            <div class="card-body text-center">
+                <h3 class="mb-4">🏧 {% trans "Withdraw Cash" %}</h3>
                 <div class="mb-3">
-                    <label for="amount" class="form-label">Amount</label>
-                    <input type="number" name="amount" step="0.01" min="1" class="form-control" required>
+                    <p class="text-muted mb-1">{% trans "Account Number" %}: {{ user.bank_account.account_number }}</p>
+                    <p class="fw-bold">{% trans "Current Balance" %}: {{ user.bank_account.balance }} $</p>
                 </div>
 
-                <button type="submit" class="btn btn-danger w-100">Withdraw</button>
-            </form>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">Amount</label>
+                        <input type="number" name="amount" step="0.01" min="1" class="form-control" required>
+                    </div>
 
-            <div class="text-center mt-3">
-                <a href="{% url 'dashboard' pk=request.session.account_id %}" class="text-secondary">⬅ Back to Dashboard</a>
+                    <button type="submit" class="btn btn-danger w-100">Withdraw</button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <a href="{% url 'dashboard' pk=request.session.account_id %}" class="text-secondary">⬅ Back to
+                        Dashboard</a>
+                </div>
             </div>
         </div>
     </div>
-</div>
 {% endblock %}

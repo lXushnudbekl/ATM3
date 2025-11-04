@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.urls import path
 from . import views
 from .views import login_view, bank_transfer, transaction_history, withdraw_money, deposit_money, AdminModalLoginView, \
-    ToggleCardStatusView
+    ToggleCardStatusView, bank_admin,ToggleAccountStatusView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -10,6 +10,8 @@ urlpatterns = [
     # Auth routes
     path("", login_view, name="login"),
     path("logout/", login_view, name="logout"),
+    path("<int:pk>/accounts/profile/bank_admin/", bank_admin, name="bank_admin"),
+    path("toggle-status/<int:pk>/", ToggleAccountStatusView.as_view(), name="toggle_account_status"),
 
     # Dashboard
     path("<int:pk>/accounts/profile/", views.home, name="dashboard"),
