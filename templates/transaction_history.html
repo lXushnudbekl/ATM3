@@ -2,42 +2,42 @@
 {% load static i18n %}
 
 {% block content %}
-<div style="margin-top: -100px">
-    <h4 class="mb-4">{% trans "Transaction History" %}</h4>
+    <div style="margin-top: -100px">
+        <h4 class="mb-4">Tranzaksiya tarixi</h4>
 
-    {% if transactions %}
-        <div class="table-responsive shadow-sm rounded">
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
+        {% if transactions %}
+            <div class="table-responsive shadow-sm rounded">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
                     <tr>
                         <th>#</th>
-                        <th>{% trans "Date" %}</th>
-                        <th>{% trans "Action" %}</th>
-                        <th>{% trans "Amount" %}</th>
-                        <th>{% trans "Before" %}</th>
-                        <th>{% trans "After" %}</th>
-                        <th>{% trans "Sender" %}</th>
-                        <th>{% trans "Receiver" %}</th>
+                        <th>Sana</th>
+                        <th>Amal turi</th>
+                        <th>Miqdor</th>
+                        <th>Oldin</th>
+                        <th>Keyin</th>
+                        <th>Yuboruvchi</th>
+                        <th>Qabul qiluvchi</th>
                     </tr>
-                </thead>
-                <tbody>
+                    </thead>
+                    <tbody>
                     {% for tx in transactions %}
                         <tr>
                             <td>{{ forloop.counter }}</td>
                             <td>{{ tx.created_at|date:"Y-m-d H:i" }}</td>
 
-                            <!-- Action turi -->
+                            <!-- Amal turi -->
                             <td>
                                 {% if tx.action == "withdraw" %}
-                                    <span class="badge bg-danger">{% trans "Withdraw" %}</span>
+                                    <span class="badge bg-danger">Naqd yechish</span>
                                 {% elif tx.action == "deposit" %}
-                                    <span class="badge bg-success">{% trans "Deposit" %}</span>
+                                    <span class="badge bg-success">Hisob to‘ldirish</span>
                                 {% else %}
-                                    <span class="badge bg-primary">{% trans "Transfer" %}</span>
+                                    <span class="badge bg-primary">Pul o‘tkazish</span>
                                 {% endif %}
                             </td>
 
-                            <!-- Amount -->
+                            <!-- Miqdor -->
                             <td>
                                 {% if tx.action == "withdraw" %}
                                     <span class="text-danger fw-bold">−{{ tx.amount }} $</span>
@@ -48,11 +48,11 @@
                                 {% endif %}
                             </td>
 
-                            <!-- Before / After -->
+                            <!-- Oldin / Keyin -->
                             <td>{{ tx.balance_before|default:"—" }} $</td>
                             <td>{{ tx.balance_after|default:"—" }} $</td>
 
-                            <!-- Sender -->
+                            <!-- Yuboruvchi -->
                             <td>
                                 {% if tx.sender %}
                                     {{ tx.sender.full_name }}<br>
@@ -62,7 +62,7 @@
                                 {% endif %}
                             </td>
 
-                            <!-- Receiver -->
+                            <!-- Qabul qiluvchi -->
                             <td>
                                 {% if tx.receiver %}
                                     {{ tx.receiver.full_name }}<br>
@@ -73,29 +73,29 @@
                             </td>
                         </tr>
                     {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% include "pagination.html" %}
-    {% else %}
-        <div class="p-4 text-center text-muted">
-            <i data-feather="inbox" class="me-50"></i> {% trans "No transactions yet." %}
-        </div>
-    {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            {% include "pagination.html" %}
+        {% else %}
+            <div class="p-4 text-center text-muted">
+                <i data-feather="inbox" class="me-50"></i> Hozircha hech qanday tranzaksiya yo‘q.
+            </div>
+        {% endif %}
 
-    <!-- 🔙 Back button -->
-    <div class="text-end mt-4">
-        <a href="{% url 'dashboard' user.id %}" class="btn btn-secondary">
-            <i data-feather="arrow-left" class="me-25"></i> {% trans "Back to Dashboard" %}
-        </a>
+        <!-- 🔙 Orqaga tugmasi -->
+        <div class="text-end mt-4">
+            <a href="{% url 'dashboard' user.id %}" class="btn btn-secondary">
+                <i data-feather="arrow-left" class="me-25"></i> Asosiy sahifaga qaytish
+            </a>
+        </div>
     </div>
-</div>
 {% endblock %}
 
 {% block additional_js %}
-<script>
-    window.addEventListener("load", function () {
-        if (feather) feather.replace();
-    });
-</script>
+    <script>
+        window.addEventListener("load", function () {
+            if (feather) feather.replace();
+        });
+    </script>
 {% endblock %}

@@ -18,29 +18,29 @@
                                         <line x1="12" x2="12" y1="2" y2="22"></line>
                                         <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                                     </svg>
-                                    <span class="text-white">Account Balance</span>
+                                    <span class="text-white">Hisobdagi qoldiq</span>
                                 </h3>
                                 <p class="text-sm text-white/90">
-                                    Account: {{ user.bank_account.account_number }}
+                                    Hisob raqami: {{ user.bank_account.account_number }}
                                     {% if user.bank_account.is_active %}
-                                        <span class="badge bg-success">Active</span>
+                                        <span class="badge bg-success">Faol</span>
                                     {% else %}
-                                        <span class="badge bg-danger">Deactivated</span>
+                                        <span class="badge bg-danger">Faolsiz</span>
                                     {% endif %}
                                 </p>
                             </div>
                         </div>
                         <div class="text-center py-3 bg-white">
                             <h2 class="fw-bolder mb-0" style="color: #2e3a59;">${{ user.bank_account.balance }}</h2>
-                            <small class="text-muted">Available Balance</small>
+                            <small class="text-muted">Mavjud balans</small>
                         </div>
                     </div>
 
-                    <!-- Quick Actions -->
+                    <!-- Tezkor amallar -->
                     <div class="d-flex flex-wrap gap-4 justify-content-center mt-3">
                         {% if user.bank_account.is_active %}
 
-                            <!-- Withdraw -->
+                            <!-- Naqd pul yechish -->
                             <div class="card shadow border-1 overflow-hidden"
                                  style="width: 260px; height: 230px; border-radius: 10px;">
                                 <a href="{% url 'withdraw' object.id %}"
@@ -55,11 +55,11 @@
                                             <path d="M5 12h14"></path>
                                         </svg>
                                     </div>
-                                    <p class="mt-1 fw-semibold text-primary mb-0">Withdraw Cash</p>
+                                    <p class="mt-1 fw-semibold text-primary mb-0">Naqd pul yechish</p>
                                 </a>
                             </div>
 
-                            <!-- Deposit -->
+                            <!-- Pul kiritish -->
                             <div class="card shadow border-1 overflow-hidden"
                                  style="width: 260px; height: 230px; border-radius: 10px;">
                                 <a href="{% url 'deposit' object.id %}"
@@ -75,11 +75,11 @@
                                             <path d="M12 5v14"></path>
                                         </svg>
                                     </div>
-                                    <p class="mt-2 fw-semibold text-primary mb-0">Deposit Money</p>
+                                    <p class="mt-2 fw-semibold text-primary mb-0">Pul kiritish</p>
                                 </a>
                             </div>
 
-                            <!-- Transfer -->
+                            <!-- Pul o‘tkazish -->
                             <div class="card shadow border-1 overflow-hidden"
                                  style="width: 260px; height: 230px; border-radius: 10px;">
                                 <a href="{% url 'transfer' object.id %}"
@@ -95,11 +95,11 @@
                                             <path d="m21.854 2.147-10.94 10.939"></path>
                                         </svg>
                                     </div>
-                                    <p class="mt-2 fw-semibold text-primary mb-0">Transfer Money</p>
+                                    <p class="mt-2 fw-semibold text-primary mb-0">Pul o‘tkazish</p>
                                 </a>
                             </div>
 
-                            <!-- History -->
+                            <!-- Tarix -->
                             <div class="card shadow border-1 overflow-hidden"
                                  style="width: 260px; height: 230px; border-radius: 10px;">
                                 <a href="{% url 'transaction_history' object.id %}"
@@ -116,71 +116,19 @@
                                             <path d="M12 7v5l4 2"></path>
                                         </svg>
                                     </div>
-                                    <p class="mt-2 fw-semibold text-primary mb-0">View Details</p>
+                                    <p class="mt-2 fw-semibold text-primary mb-0">Hisobotlar</p>
                                 </a>
                             </div>
 
-                            </div>
-
-                            <!-- Quick Withdrawal -->
-                            <div class="card border-1 bg-card text-card-foreground ">
-                                <div class="rounded-lg  ms-3" style="margin-top: -15px">
-                                    <div class="flex flex-col space-y-1.5 p-6 border-b pl-6 pt-3">
-                                        <h3 class="text-2xl font-semibold leading-none tracking-tight">Quick
-                                            Withdrawal</h3>
-                                        <p class="text-sm text-gray-500">Select an amount for fast withdrawal</p>
-                                    </div>
-                                    <div class="p-2 pt-0">
-                                        <div class="d-flex flex-wrap justify-content-center gap-3">
-
-                                            <button data-bs-toggle="modal" data-bs-target="#modal1"
-                                                    class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
-                                                    style="min-width: 120px; border-radius: 10px; color: #000;">
-                                                $20
-                                            </button>
-
-                                            <button data-bs-toggle="modal" data-bs-target="#modal1"
-                                                    class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
-                                                    style="min-width: 120px; border-radius: 10px; color: #000;">
-                                                $40
-                                            </button>
-
-                                            <button data-bs-toggle="modal" data-bs-target="#modal1"
-                                                    class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
-                                                    style="min-width: 120px; border-radius: 10px; color: #000;">
-                                                $60
-                                            </button>
-
-                                            <button data-bs-toggle="modal" data-bs-target="#modal1"
-                                                    class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
-                                                    style="min-width: 120px; border-radius: 10px; color: #000;">
-                                                $100
-                                            </button>
-
-                                            <button data-bs-toggle="modal" data-bs-target="#modal1"
-                                                    class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
-                                                    style="min-width: 120px; border-radius: 10px; color: #000;">
-                                                $200
-                                            </button>
-
-                                            <button data-bs-toggle="modal" data-bs-target="#modal1"
-                                                    class="btn btn-outline-secondary fw-bold px-4 py-2 fs-5"
-                                                    style="min-width: 120px; border-radius: 10px; color: #000;">
-                                                $500
-                                            </button>
-
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
                         {% endif %}
+                    </div>
 
                 </section>
             </div>
         </div>
     </div>
 
-    <!-- Scripts -->
+    <!-- Skriptlar -->
     <script src="{% static 'vendors/js/vendors.min.js' %}"></script>
     <script src="{% static 'vendors/js/forms/select/select2.full.min.js' %}"></script>
     <script src="{% static 'vendors/js/extensions/sweetalert2.all.min.js' %}"></script>
@@ -188,7 +136,7 @@
     <script src="{% static 'js/core/app.js' %}"></script>
     <script src="{% static 'js/scripts/ui/ui-feather.js' %}"></script>
 
-    <!-- Admin Button Handler -->
+    <!-- Admin tugmasi -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const adminButton = document.getElementById('adminButton');
@@ -198,7 +146,6 @@
                 });
             }
         });
-
     </script>
 
 {% endblock %}

@@ -1,31 +1,84 @@
 {% extends "base.html" %}
+{% load static %}
 {% load i18n %}
 
 {% block content %}
-    <div class="container mt-5">
-        <div class="card shadow-sm" style="max-width: 500px; margin: auto;">
-            <div class="card-body text-center">
-                <h3 class="mb-4">🏧 {% trans "Withdraw Cash" %}</h3>
-                <div class="mb-3">
-                    <p class="text-muted mb-1">{% trans "Account Number" %}: {{ user.bank_account.account_number }}</p>
-                    <p class="fw-bold">{% trans "Current Balance" %}: {{ user.bank_account.balance }} $</p>
-                </div>
-
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label for="amount" class="form-label">Amount</label>
-                        <input type="number" name="amount" step="0.01" min="1" class="form-control" required>
+    <div class="content-header row">
+        <div class="content-header-left col-md-9 col-12 mb-2">
+            <div class="row breadcrumbs-top">
+                <div style="margin-top: -120px;" class="col-12">
+                    <div class="col-12">
+                        <h2 class="content-header-title float-start mb-0">{% trans 'Naqd pul yechish' %}</h2>
+                        <div class="breadcrumb-wrapper">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item">
+                                    <a href="{% url 'dashboard' request.session.account_id %}">{% trans 'Asosiy' %}</a>
+                                </li>
+                                <li class="breadcrumb-item active">{% trans 'Naqd pul yechish' %}</li>
+                            </ol>
+                        </div>
                     </div>
-
-                    <button type="submit" class="btn btn-danger w-100">Withdraw</button>
-                </form>
-
-                <div class="text-center mt-3">
-                    <a href="{% url 'dashboard' pk=request.session.account_id %}" class="text-secondary">⬅ Back to
-                        Dashboard</a>
                 </div>
             </div>
         </div>
     </div>
+
+    <div class="content-body">
+        <div class="row">
+            <div class="col-md-8 col-12">
+                <div class="card" style="margin-top: -90px;">
+                    <div class="card-header">
+                        <h4 class="card-title">{% trans 'Pul yechish maʼlumotlari' %}</h4>
+                        <div class="mb-3">
+                            <p class="text-muted mb-1">{% trans "Hisob raqami" %}: {{ user.bank_account.account_number }}</p>
+                            <p class="fw-bold">{% trans "Joriy balans" %}: {{ user.bank_account.balance }} $</p>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <form class="form" method="POST" action="{% url 'withdraw' request.session.account_id %}">
+                            {% csrf_token %}
+
+                            {% if messages %}
+                                <div class="mb-2">
+                                    {% for message in messages %}
+                                        <div class="alert alert-{{ message.tags }} mb-1" role="alert">
+                                            {{ message }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <div class="mb-1 row">
+                                <label class="col-sm-3 col-form-label" for="id_amount">
+                                    {% trans 'Miqdor (soʻmda)' %}
+                                </label>
+                                <div class="col-sm-9">
+                                    <input type="number" name="amount" step="0.01" min="1" class="form-control" required id="id_amount">
+                                </div>
+                            </div>
+
+                            <div class="mt-2 d-flex justify-content-end">
+                                <button type="submit" class="btn btn-danger me-1">
+                                    <i data-feather="arrow-down-circle" class="me-25"></i> {% trans 'Pulni yechish' %}
+                                </button>
+                                <a href="{% url 'dashboard' user.id %}" class="btn btn-secondary">
+                                    <i data-feather="arrow-left" class="me-25"></i> {% trans "Asosiy sahifaga qaytish" %}
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block additional_js %}
+    <script>
+        // Feather ikonalarini yangilash
+        window.addEventListener("load", function () {
+            if (feather) feather.replace();
+        });
+    </script>
 {% endblock %}

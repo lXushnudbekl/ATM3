@@ -6,15 +6,17 @@
     <div class="content-header row">
         <div class="content-header-left col-md-9 col-12 mb-2">
             <div class="row breadcrumbs-top">
-                <div class="col-12">
-                    <h2 class="content-header-title float-start mb-0">{% trans 'Pul o‘tkazish' %}</h2>
-                    <div class="breadcrumb-wrapper">
-                        <ol class="breadcrumb">
-                            <li class="breadcrumb-item">
-                                <a href="{% url 'dashboard' request.session.account_id %}">{% trans 'Asosiy' %}</a>
-                            </li>
-                            <li class="breadcrumb-item active">{% trans 'Pul o‘tkazish' %}</li>
-                        </ol>
+                <div style="margin-top: -120px;" class="col-12">
+                    <div class="col-12">
+                        <h2 class="content-header-title float-start mb-0">{% trans 'Pul o‘tkazish' %}</h2>
+                        <div class="breadcrumb-wrapper">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item">
+                                    <a href="{% url 'dashboard' request.session.account_id %}">{% trans 'Asosiy' %}</a>
+                                </li>
+                                <li class="breadcrumb-item active">{% trans 'Pul o‘tkazish' %}</li>
+                            </ol>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -24,12 +26,12 @@
     <div class="content-body">
         <div class="row">
             <div class="col-md-8 col-12">
-                <div class="card">
+                <div class="card" style="margin-top: -90px;">
                     <div class="card-header">
                         <h4 class="card-title">{% trans 'Pul o‘tkazish maʼlumotlari' %}</h4>
                         <div class="mb-3">
-                            <p class="text-muted mb-1">{% trans "Account Number" %}: {{ user.bank_account.account_number }}</p>
-                            <p class="fw-bold">{% trans "Current Balance" %}: {{ user.bank_account.balance }} $</p>
+                            <p class="text-muted mb-1">{% trans "Hisob raqami" %}: {{ user.bank_account.account_number }}</p>
+                            <p class="fw-bold">{% trans "Joriy balans" %}: {{ user.bank_account.balance }} $</p>
                         </div>
                     </div>
 
@@ -79,11 +81,11 @@
                                 <button type="submit" class="btn btn-primary me-1">
                                     <i data-feather="send" class="me-25"></i> {% trans 'Pulni o‘tkazish' %}
                                 </button>
-                                <a href="{% url 'dashboard' request.session.account_id %}" class="btn btn-secondary">
-                                    {% trans 'Bekor qilish' %}
+                                <a href="{% url 'dashboard' user.id %}" class="btn btn-secondary">
+                                    <i data-feather="arrow-left"
+                                       class="me-25"></i> {% trans "Asosiy sahifaga qaytish" %}
                                 </a>
                             </div>
-
                         </form>
                     </div>
                 </div>

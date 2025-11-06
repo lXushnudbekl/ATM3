@@ -12,7 +12,7 @@ from django.contrib import messages
 from bank.models import BankAccount, TransactionHistory
 from datetime import datetime
 from django.utils import timezone
-from .forms import TransactionForm, WithdrawForm, DepositForm
+from .forms import TransactionForm, WithdrawForm, DepositForm, BankAccountForm, AddUserForm
 from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import ListView
 import json
@@ -29,7 +29,6 @@ class LoginView(View):
     template_name = "login.html"
 
     def get(self, request, *args, **kwargs):
-        # Login sahifasini ochish
         return render(request, self.template_name)
 
     def post(self, request, *args, **kwargs):
@@ -38,43 +37,83 @@ class LoginView(View):
 
         try:
             account = BankAccount.objects.get(account_number=account_number, pin=pin)
-            # Agar topilsa, sessiyaga saqlaymiz
             request.session["account_id"] = account.id
-            messages.success(request, f"Welcome, {account.full_name}!")
+            # Agar so‘rov JSON/ajax bo‘lsa — JSON qaytaramiz
+            if request.headers.get(
+                    'x-requested-with') == 'XMLHttpRequest' or request.content_type == 'application/json':
+                return JsonResponse({
+                    "status": "ok",
+                    "message": f"Xush kelibsiz, {account.full_name}!",
+                    "redirect_url": redirect("dashboard", pk=account.user.id).url
+                })
+            # Aks holda an'anaviy redirect
+            messages.success(request, f"Xush kelibsiz, {account.full_name}!")
             return redirect("dashboard", pk=account.user.id)
+
         except BankAccount.DoesNotExist:
-            messages.error(request, "Invalid account number or PIN!")
+            err_msg = "Hisob raqami yoki PIN noto‘g‘ri!"
+            # JSON/ajax so'roviga xato JSON qaytarish
+            if request.headers.get(
+                    'x-requested-with') == 'XMLHttpRequest' or request.content_type == 'application/json':
+                return JsonResponse({"status": "error", "message": err_msg}, status=400)
+            # Aks holda an'anaviy messages bilan sahifani qayta yuklash
+            messages.error(request, err_msg)
             return render(request, self.template_name)
 
 
 login_view = LoginView.as_view()
 
 
-class BankAdminView(LoginRequiredMixin, View):
+class BankAdminView(View):
     template_name = "bank_admin.html"
 
     def get(self, request, *args, **kwargs):
-        # Faqat adminlar (staff yoki superuser) kiradi
-        if request.user.is_staff or request.user.is_superuser:
+        if not request.user.is_staff:
+            return redirect("dashboard")
+
+        accounts = BankAccount.objects.all()
+        context = {
+            "accounts": accounts,
+            "active_accounts": accounts.filter(is_active=True).count(),
+            "inactive_accounts": accounts.filter(is_active=False).count(),
+            "total_accounts": accounts.count(),
+            "total_balance": accounts.aggregate(Sum('balance'))['balance__sum'] or 0,
+            "form": BankAccountForm(),
+        }
+        return render(request, self.template_name, context)
+
+    def post(self, request, *args, **kwargs):
+        if not request.user.is_staff:
+            return redirect("dashboard")
+
+        form = BankAccountForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                # Foydalanuvchi yaratish
+                username = form.cleaned_data.pop("username")
+                password = form.cleaned_data.pop("password")
+                email = form.cleaned_data.pop("email")
+                user = User.objects.create_user(username=username, password=password, email=email)
+
+                # BankAccount yaratish va user bilan bog‘lash
+                account = form.save(commit=False)
+                account.user = user
+                account.save()
+
+            messages.success(request, f"{account.full_name} hisob muvaffaqiyatli yaratildi!")
+            return redirect("bank_admin")
+        else:
             accounts = BankAccount.objects.all()
-
-            # Statistikalar
-            active_accounts = accounts.filter(is_active=True).count()
-            inactive_accounts = accounts.filter(is_active=False).count()
-            total_accounts = accounts.count()
-            total_balance = accounts.aggregate(Sum('balance'))['balance__sum'] or 0
-
             context = {
                 "accounts": accounts,
-                "active_accounts": active_accounts,
-                "inactive_accounts": inactive_accounts,
-                "total_accounts": total_accounts,
-                "total_balance": total_balance,
+                "active_accounts": accounts.filter(is_active=True).count(),
+                "inactive_accounts": accounts.filter(is_active=False).count(),
+                "total_accounts": accounts.count(),
+                "total_balance": accounts.aggregate(Sum('balance'))['balance__sum'] or 0,
+                "form": form,
             }
+            messages.error(request, "Hisob yaratishda xatolik yuz berdi!")
             return render(request, self.template_name, context)
-
-        # Oddiy user — dashboard sahifasiga qaytadi
-        return redirect("dashboard")
 
 
 bank_admin = BankAdminView.as_view()
@@ -100,6 +139,7 @@ class ToggleAccountStatusView(LoginRequiredMixin, View):
 class DashboardView(DetailView):
     model = User
     template_name = "dashboard.html"
+
 
 home = DashboardView.as_view()
 
@@ -265,66 +305,73 @@ class BankTransferView(FormView):
             messages.error(self.request, _("Sessiya muddati tugagan. Qayta tizimga kiring."))
             return redirect("login")
 
-        receiver = form.cleaned_data.get("receiver_account_number")
-        amount = form.cleaned_data.get("amount")
+        receiver = form.cleaned_data.get("receiver_account_number")  # Bu endi BankAccount obyekti
+        amount_input = form.cleaned_data.get("amount")
 
         try:
-            amount = Decimal(amount)
-        except (InvalidOperation, TypeError):
+            amount = Decimal(amount_input)
+            if amount <= 0:
+                raise ValueError
+        except (InvalidOperation, TypeError, ValueError):
             messages.error(self.request, _("Noto‘g‘ri summa"))
-            return redirect("transfer", pk=sender_id)
-
-        if amount <= 0:
-            messages.error(self.request, _("Summa musbat bo‘lishi kerak"))
             return redirect("transfer", pk=sender_id)
 
         try:
             with transaction.atomic():
                 sender = BankAccount.objects.select_for_update().get(id=sender_id)
 
-                if isinstance(receiver, BankAccount):
-                    receiver = BankAccount.objects.select_for_update().get(id=receiver.id)
-                else:
-                    receiver = BankAccount.objects.select_for_update().get(account_number=receiver)
+                # Faol hisoblarni tekshirish
+                if not sender.is_active:
+                    messages.error(self.request, _("Faol bo‘lmagan hisobdan pul o‘tkazib bo‘lmaydi!"))
+                    return redirect("transfer", pk=sender_id)
+                if not receiver.is_active:
+                    messages.error(self.request, _("Pul faqat faol hisobga o‘tkazilishi mumkin!"))
+                    return redirect("transfer", pk=sender_id)
 
                 if sender.balance < amount:
                     messages.error(self.request, _("Balansingizda yetarli mablag‘ mavjud emas!"))
                     return redirect("transfer", pk=sender_id)
 
+                # Oldingi balanslarni saqlash
                 sender_balance_before = sender.balance
                 receiver_balance_before = receiver.balance
 
+                # Pul o‘tkazish
                 sender.balance -= amount
                 receiver.balance += amount
-
                 sender.save()
                 receiver.save()
 
-                TransactionHistory.objects.create(
-                    sender=sender,
-                    receiver=receiver,
-                    amount=amount,
-                    action="transfer",
-                    balance_before=sender_balance_before,
-                    balance_after=sender.balance
-                )
-
-                TransactionHistory.objects.create(
-                    sender=sender,
-                    receiver=receiver,
-                    amount=amount,
-                    action="receive",
-                    balance_before=receiver_balance_before,
-                    balance_after=receiver.balance
-                )
+                # TransactionHistory yozish
+                TransactionHistory.objects.bulk_create([
+                    TransactionHistory(
+                        sender=sender,
+                        receiver=receiver,
+                        amount=amount,
+                        action="transfer",
+                        balance_before=sender_balance_before,
+                        balance_after=sender.balance
+                    ),
+                    TransactionHistory(
+                        sender=sender,
+                        receiver=receiver,
+                        amount=amount,
+                        action="receive",
+                        balance_before=receiver_balance_before,
+                        balance_after=receiver.balance
+                    )
+                ])
 
         except BankAccount.DoesNotExist:
             messages.error(self.request, _("Qabul qiluvchi topilmadi"))
             return redirect("transfer", pk=sender_id)
+        except Exception as e:
+            messages.error(self.request, _(f"Xatolik yuz berdi: {str(e)}"))
+            return redirect("transfer", pk=sender_id)
 
         messages.success(
             self.request,
-            _(f"{amount} $ {receiver.full_name} hisobiga muvaffaqiyatli o‘tkazildi!")
+            _(f"{amount} $ {receiver.user.bank_account.full_name} hisobiga muvaffaqiyatli o‘tkazildi!")
         )
         return redirect("dashboard", pk=sender_id)
 
@@ -435,3 +482,43 @@ class ToggleCardStatusView(View):
             },
             status=200,
         )
+
+
+class AddUserView(View):
+    template_name = 'add_user.html'
+
+    def get(self, request):
+        form = AddUserForm()
+        return render(request, self.template_name, {'form': form})
+
+    def post(self, request):
+        form = AddUserForm(request.POST)
+        if form.is_valid():
+            # User yaratish
+            username = form.cleaned_data['username']
+            password = form.cleaned_data['password']
+            email = form.cleaned_data['email']
+            full_name = form.cleaned_data['full_name']  # <-- Full name olindi
+
+            user = User.objects.create_user(username=username, password=password, email=email)
+
+            # Bank hisobini yaratish va full_name saqlash
+            account_number = form.cleaned_data['account_number']
+            balance = form.cleaned_data['balance']
+            pin = form.cleaned_data['pin']  # agar pin formda bo‘lsa
+
+            BankAccount.objects.create(
+                user=user,
+                account_number=account_number,
+                balance=balance,
+                pin=pin,
+                full_name=full_name  # <-- Shu yerda full_name qo‘shildi
+            )
+
+            messages.success(request, 'Foydalanuvchi muvaffaqiyatli qo‘shildi.')
+            return redirect('bank_admin', pk=user.id)
+
+        return render(request, self.template_name, {'form': form})
+
+
+add_bank_account = AddUserView.as_view()
