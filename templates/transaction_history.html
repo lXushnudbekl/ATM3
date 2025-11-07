@@ -37,20 +37,62 @@
                                 {% endif %}
                             </td>
 
-                            <!-- Miqdor -->
+                            <!-- Miqdor foydalanuvchi nuqtai nazariga -->
                             <td>
-                                {% if tx.action == "withdraw" %}
+                                {% if tx.action == "withdraw" and tx.sender == user.bankaccount %}
                                     <span class="text-danger fw-bold">−{{ tx.amount }} $</span>
-                                {% elif tx.action == "deposit" %}
+                                {% elif tx.action == "deposit" and tx.receiver == user.bankaccount %}
                                     <span class="text-success fw-bold">+{{ tx.amount }} $</span>
+                                {% elif tx.action == "transfer" %}
+                                    {% if tx.sender == user.bankaccount %}
+                                        <span class="text-danger fw-bold">−{{ tx.amount }} $</span>
+                                    {% elif tx.receiver == user.bankaccount %}
+                                        <span class="text-success fw-bold">+{{ tx.amount }} $</span>
+                                    {% else %}
+                                        <span class="text-primary fw-bold">{{ tx.amount }} $</span>
+                                    {% endif %}
                                 {% else %}
                                     <span class="text-primary fw-bold">{{ tx.amount }} $</span>
                                 {% endif %}
                             </td>
 
-                            <!-- Oldin / Keyin -->
-                            <td>{{ tx.balance_before|default:"—" }} $</td>
-                            <td>{{ tx.balance_after|default:"—" }} $</td>
+                            <!-- Oldin -->
+                            <td>
+                                {% if tx.action == "withdraw" and tx.sender == user.bankaccount %}
+                                    <span class="text-danger">{{ tx.balance_before|default:"—" }} $</span>
+                                {% elif tx.action == "deposit" and tx.receiver == user.bankaccount %}
+                                    <span class="text-success">{{ tx.balance_before|default:"—" }} $</span>
+                                {% elif tx.action == "transfer" %}
+                                    {% if tx.sender == user.bankaccount %}
+                                        <span class="text-danger">{{ tx.balance_before|default:"—" }} $</span>
+                                    {% elif tx.receiver == user.bankaccount %}
+                                        <span class="text-success">{{ tx.balance_before|default:"—" }} $</span>
+                                    {% else %}
+                                        <span>{{ tx.balance_before|default:"—" }} $</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span>{{ tx.balance_before|default:"—" }} $</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Keyin -->
+                            <td>
+                                {% if tx.action == "withdraw" and tx.sender == user.bankaccount %}
+                                    <span class="text-danger">{{ tx.balance_after|default:"—" }} $</span>
+                                {% elif tx.action == "deposit" and tx.receiver == user.bankaccount %}
+                                    <span class="text-success">{{ tx.balance_after|default:"—" }} $</span>
+                                {% elif tx.action == "transfer" %}
+                                    {% if tx.sender == user.bankaccount %}
+                                        <span class="text-danger">{{ tx.balance_after|default:"—" }} $</span>
+                                    {% elif tx.receiver == user.bankaccount %}
+                                        <span class="text-success">{{ tx.balance_after|default:"—" }} $</span>
+                                    {% else %}
+                                        <span>{{ tx.balance_after|default:"—" }} $</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span>{{ tx.balance_after|default:"—" }} $</span>
+                                {% endif %}
+                            </td>
 
                             <!-- Yuboruvchi -->
                             <td>
@@ -76,7 +118,10 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- Pagination -->
             {% include "pagination.html" %}
+
         {% else %}
             <div class="p-4 text-center text-muted">
                 <i data-feather="inbox" class="me-50"></i> Hozircha hech qanday tranzaksiya yo‘q.

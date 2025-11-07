@@ -80,8 +80,8 @@
                                                 title="PIN 4 ta raqamdan iborat bo‘lishi kerak"
                                                 required>
                                         <span class="input-group-text cursor-pointer">
-                                                <i data-feather="eye"></i>
-                                            </span>
+                                            <i data-feather="eye"></i>
+                                        </span>
                                     </div>
                                     <div id="pin-error" class="text-danger mt-1" style="display:none;">
                                         PIN faqat 4 ta raqamdan iborat bo‘lishi kerak
@@ -92,7 +92,9 @@
                                 </button>
                             </form>
 
-                            <!-- AJAX yoki fallback xabarlar -->
+                            <!-- AJAX xabarlar uchun joy -->
+                            <div id="ajax-messages" class="position-fixed bottom-0 end-0 p-3"
+                                 style="z-index: 1055;"></div>
 
                         </div>
                     </div>
@@ -110,90 +112,103 @@
 <script src="{% static 'js/core/app.js' %}"></script>
 
 <!-- Feather icons va AJAX login -->
-<script>
-    function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let cookie of cookies) {
-                cookie = cookie.trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
+{% block additional_js %}
+    <script>
+        window.addEventListener("load", function () {
+            if (feather) feather.replace();
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("loginForm");
+            const pinInput = document.getElementById("pin");
+            const loginButton = document.getElementById("loginButton");
+
+            // PIN raqamni faqat 4 ta raqam bilan cheklash
+            pinInput.addEventListener("input", function () {
+                pinInput.value = pinInput.value.replace(/\D/g, '');
+                loginButton.disabled = pinInput.value.length !== 4;
+            });
+
+            // Formni AJAX orqali yuborish
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                if (pinInput.value.length !== 4) {
+                    showMessage("PIN faqat 4 ta raqamdan iborat bo‘lishi kerak", "danger");
+                    return;
                 }
-            }
-        }
-        return cookieValue;
-    }
 
-    window.addEventListener('load', function () {
-        if (feather) feather.replace({width: 14, height: 14});
-
-        const form = document.getElementById('loginForm');
-        const pinInput = document.getElementById('pin');
-        const loginButton = document.getElementById('loginButton');
-        const messagesContainer = document.getElementById('ajax-messages');
-
-        // PIN tekshiruvi
-        pinInput.addEventListener('input', function () {
-            pinInput.value = pinInput.value.replace(/\D/g, '');
-            if (pinInput.value.length === 4) {
-                pinError.style.display = 'none';
-                loginButton.disabled = false;
-            } else {
-                pinError.style.display = 'block';
-                loginButton.disabled = true;
-            }
-        });
-
-        // Form submit (AJAX)
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            if (pinInput.value.length !== 4) {
-                pinError.style.display = 'block';
-                return;
-            }
-
-            const csrftoken = getCookie('csrftoken');
-            const formData = new FormData(form);
-
-            fetch(form.action, {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRFToken': csrftoken
-                },
-                body: formData,
-                credentials: 'same-origin'
-            })
-                .then(async (response) => {
-                    const data = await response.json().catch(() => null);
-                    if (response.ok && data && data.status === 'ok') {
-                        if (data.redirect_url) {
-                            window.location.href = data.redirect_url;
-                            return;
-                        }
-                        window.location.reload();
-                    } else {
-                        const msg = (data && data.message) ? data.message : 'Nomaʼlum xatolik yuz berdi';
-                        showAjaxMessage(msg, 'danger');
-                    }
+                const formData = new FormData(form);
+                fetch(form.action, {
+                    method: "POST",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest",
+                        "X-CSRFToken": getCookie("csrftoken")
+                    },
+                    body: formData
                 })
-                .catch((err) => {
-                    console.error('Fetch error:', err);
-                    showAjaxMessage('Tarmoq xatosi. Iltimos, qayta urinib ko‘ring.', 'danger');
-                });
-        });
+                    .then(async (response) => {
+                        const data = await response.json().catch(() => null);
+                        if (response.ok && data && data.status === "ok") {
+                            showMessage("✅ Muvaffaqiyatli tizimga kirdingiz", "success");
+                            setTimeout(() => {
+                                if (data.redirect_url) {
+                                    window.location.href = data.redirect_url;
+                                } else {
+                                    window.location.reload();
+                                }
+                            }, 1000);
+                        } else {
+                            showMessage((data && data.message) || "❌ Noto‘g‘ri hisob raqami yoki PIN", "danger");
+                        }
+                    })
+                    .catch(() => {
+                        showMessage("Serverda xatolik yuz berdi. Qayta urinib ko‘ring.", "danger");
+                    });
+            });
 
-        function showAjaxMessage(text, level = 'danger') {
-            if (!messagesContainer) return;
-            messagesContainer.innerHTML = `<div class="alert alert-${level} py-2">${text}</div>`;
-            setTimeout(() => {
-                messagesContainer.innerHTML = '';
-            }, 3000);
-        }
-    });
-</script>
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let cookie of cookies) {
+                        cookie = cookie.trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            // 🔔 Kvadrat, katta alert xabarnoma (withdraw dagiga o‘xshash)
+            function showMessage(message, type) {
+                if ($("#single-message-container").length === 0) {
+                    $("body").append(`
+                    <div id="single-message-container" class="position-fixed bottom-0 end-0 mb-3 me-3" style="z-index: 2000;"></div>
+                `);
+                }
+
+                $("#single-message-container").html(""); // faqat bitta xabar ko‘rsatiladi
+
+                const alertDiv = $(`
+                <div class="alert alert-${type} alert-dismissible fade show shadow-lg" role="alert"
+                     style="min-width: 380px; max-width: 500px; padding: 22px 26px; font-size: 1.1rem;
+                            border-radius: 14px; font-weight: 500; box-shadow: 0 0 18px rgba(0,0,0,0.15);">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `);
+
+                $("#single-message-container").append(alertDiv);
+                setTimeout(() => {
+                    alertDiv.alert("close");
+                }, 4500);
+            }
+        });
+    </script>
+{% endblock %}
+
 </body>
 </html>

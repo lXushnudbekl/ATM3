@@ -4,114 +4,134 @@
 {% block title %}Ma'muriyat Paneli{% endblock %}
 
 {% block content %}
-<div class="container py-4" style="margin-top: -170px;">
-    <div class="card shadow-sm border-0 rounded-4">
-        <div class="card-body">
-            <div class="d-flex align-items-center mb-3">
-                <i class="bi bi-shield-lock fs-3 me-2 text-primary"></i>
-                <div>
-                    <h4 class="mb-0 fw-semibold">Ma'muriyat Paneli</h4>
-                    <small class="text-muted">Foydalanuvchi hisoblarini boshqaring va tizim holatini kuzating.</small>
-                </div>
-            </div>
 
-            <div class="row g-3 mb-4">
-                <div class="col-md-3">
-                    <div class="p-3 text-center rounded-3" style="background-color:#e8f5e9;">
-                        <i class="bi bi-people text-success fs-3"></i>
-                        <h4 class="my-2 text-success">{{ active_accounts }}</h4>
-                        <p class="mb-0 text-muted fw-semibold">Faol hisoblar</p>
-                    </div>
+    <!-- Xabarchi (toast) -->
+    {% if messages %}
+        <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11;">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-lg border-0"
+                     style="min-width: 320px; font-size: 16px; border-radius: 12px;" role="alert">
+                    <i data-feather="{% if message.tags == 'success' %}check-circle{% else %}alert-triangle{% endif %}"
+                       class="me-50"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
-                <div class="col-md-3">
-                    <div class="p-3 text-center rounded-3" style="background-color:#fdecea;">
-                        <i class="bi bi-person-x text-danger fs-3"></i>
-                        <h4 class="my-2 text-danger">{{ inactive_accounts }}</h4>
-                        <p class="mb-0 text-muted fw-semibold">Faol bo‘lmagan hisoblar</p>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="p-3 text-center rounded-3" style="background-color:#eef3fa;">
-                        <i class="bi bi-credit-card text-primary fs-3"></i>
-                        <h4 class="my-2 text-primary">{{ total_accounts }}</h4>
-                        <p class="mb-0 text-muted fw-semibold">Jami hisoblar</p>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="p-3 text-center rounded-3" style="background-color:#e0f7fa;">
-                        <i class="bi bi-cash-stack text-info fs-3"></i>
-                        <h4 class="my-2 text-info">${{ total_balance|floatformat:2 }}</h4>
-                        <p class="mb-0 text-muted fw-semibold">Jami balans</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="mb-4">
-                <!-- Bu tugma yangi sahifaga o'tadi -->
-                <a href="{% url 'add_user' %}" class="btn btn-primary">
-                    <i class="bi bi-plus-circle me-1"></i> Yangi foydalanuvchini qo'shish
-                </a>
-            </div>
-
-            <h5 class="fw-semibold mb-3"><i class="bi bi-person-vcard me-1"></i>Hisoblarni boshqarish</h5>
-
-            {% for acc in accounts %}
-            <div class="card mb-3 border-0 shadow-sm rounded-3 account-card" data-id="{{ acc.id }}">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="mb-0 fw-semibold">{{ acc.full_name|default:acc.user.username }}</h6>
-                        <small class="text-muted d-block">{{ acc.account_number }}</small>
-                        <span class="text-primary fw-bold">${{ acc.balance|floatformat:2 }}</span>
-                    </div>
-                    <div class="text-end">
-                        <span class="badge {% if acc.is_active %}bg-success{% else %}bg-secondary{% endif %} me-2 status-badge">
-                            {% if acc.is_active %}Faol{% else %}Faol emas{% endif %}
-                        </span>
-                        <button class="btn {% if acc.is_active %}btn-outline-secondary{% else %}btn-outline-success{% endif %} btn-sm toggle-btn">
-                            {% if acc.is_active %}Faoliyatni to‘xtatish{% else %}Faollikni boshlash{% endif %}
-                        </button>
-                    </div>
-                </div>
-            </div>
-            {% empty %}
-            <p class="text-muted">Hisoblar topilmadi.</p>
             {% endfor %}
+        </div>
+    {% endif %}
 
-            <a href="{% url 'dashboard' user.id %}" class="btn btn-secondary mt-3">
-                <i data-feather="arrow-left" class="me-25"></i> {% trans "Asosiy sahifaga qaytish" %}
-            </a>
+    <div class="container py-4" style="margin-top: -170px;">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <i class="bi bi-shield-lock fs-3 me-2 text-primary"></i>
+                    <div>
+                        <h4 class="mb-0 fw-semibold">Ma'muriyat Paneli</h4>
+                        <small class="text-muted">Foydalanuvchi hisoblarini boshqaring va tizim holatini
+                            kuzating.</small>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="row g-3 mb-4">
+                    <!-- ... stats code ... -->
+                </div>
+
+                <!-- Add User Button -->
+                <div class="mb-4">
+                    <a href="{% url 'add_user' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i> Yangi foydalanuvchini qo'shish
+                    </a>
+                </div>
+
+                <!-- Accounts Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Foydalanuvchi</th>
+                            <th>Hisob raqami</th>
+                            <th>Balans</th>
+                            <th>Status</th>
+                            <th>Amallar</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for acc in accounts %}
+                            <tr class="account-card" data-id="{{ acc.id }}">
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ acc.full_name|default:acc.user.username }}</td>
+                                <td>{{ acc.account_number }}</td>
+                                <td>${{ acc.balance|floatformat:2 }}</td>
+                                <td>
+                                <span class="badge {% if acc.is_active %}bg-success{% else %}bg-secondary{% endif %} status-badge">
+                                    {% if acc.is_active %}Faol{% else %}Faol emas{% endif %}
+                                </span>
+                                </td>
+                                <td>
+                                    <button class="btn {% if acc.is_active %}btn-outline-secondary{% else %}btn-outline-success{% endif %} btn-sm toggle-btn">
+                                        {% if acc.is_active %}Faoliyatni to‘xtatish{% else %}Faollikni
+                                            boshlash{% endif %}
+                                    </button>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">Hisoblar topilmadi.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% include "pagination.html" %}
+
+                <!-- Back to Dashboard -->
+                <a href="{% url 'dashboard' user.id %}" class="btn btn-secondary mt-3">
+                    <i data-feather="arrow-left" class="me-25"></i> {% trans "Asosiy sahifaga qaytish" %}
+                </a>
+
+            </div>
         </div>
     </div>
-</div>
 
-<!-- AJAX Toggle Script -->
-<script>
-document.querySelectorAll('.toggle-btn').forEach(btn => {
-    btn.addEventListener('click', async function () {
-        const card = this.closest('.account-card');
-        const accId = card.dataset.id;
-        const statusBadge = card.querySelector('.status-badge');
+    <!-- AJAX Toggle Script (o'zgarmaydi) -->
+    <script>
+        document.querySelectorAll('.toggle-btn').forEach(btn => {
+            btn.addEventListener('click', async function () {
+                const card = this.closest('.account-card');
+                const accId = card.dataset.id;
+                const statusBadge = card.querySelector('.status-badge');
 
-        const response = await fetch(`/toggle-status/${accId}/`, {
-            method: "POST",
-            headers: {"X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value},
+                const response = await fetch(`/toggle-status/${accId}/`, {
+                    method: "POST",
+                    headers: {"X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value},
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    if (data.status === "active") {
+                        statusBadge.classList.replace('bg-secondary', 'bg-success');
+                        statusBadge.textContent = "Faol";
+                        this.classList.replace('btn-outline-success', 'btn-outline-secondary');
+                        this.textContent = "Faoliyatni to‘xtatish";
+                    } else {
+                        statusBadge.classList.replace('bg-success', 'bg-secondary');
+                        statusBadge.textContent = "Faol emas";
+                        this.classList.replace('btn-outline-secondary', 'btn-outline-success');
+                        this.textContent = "Faollikni boshlash";
+                    }
+                }
+            });
         });
+    </script>
 
-        const data = await response.json();
-        if (data.success) {
-            if (data.status === "active") {
-                statusBadge.classList.replace('bg-secondary', 'bg-success');
-                statusBadge.textContent = "Faol";
-                this.classList.replace('btn-outline-success', 'btn-outline-secondary');
-                this.textContent = "Faoliyatni to‘xtatish";
-            } else {
-                statusBadge.classList.replace('bg-success', 'bg-secondary');
-                statusBadge.textContent = "Faol emas";
-                this.classList.replace('btn-outline-secondary', 'btn-outline-success');
-                this.textContent = "Faollikni boshlash";
-            }
-        }
-    });
-});
-</script>
+    <script>
+        window.addEventListener("load", function () {
+            if (feather) feather.replace();
+        });
+    </script>
+
 {% endblock %}

@@ -54,7 +54,15 @@
                                     {% trans 'Qabul qiluvchi hisob raqami' %}
                                 </label>
                                 <div class="col-sm-9">
-                                    {{ form.receiver_account_number }}
+                                    <select id="id_receiver_account_number" name="receiver_account_number"
+                                            class="form-select select2" required>
+                                        <option value="" selected disabled>{% trans 'Hisob raqamni tanlang' %}</option>
+                                        {% for acc in accounts %}
+                                            <option value="{{ acc.id }}">
+                                                {{ acc }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
                                     {% if form.receiver_account_number.errors %}
                                         <div class="text-danger small mt-25">
                                             {{ form.receiver_account_number.errors.0 }}
@@ -63,9 +71,10 @@
                                 </div>
                             </div>
 
+
                             <div class="mb-1 row">
                                 <label class="col-sm-3 col-form-label" for="id_amount">
-                                    {% trans 'Miqdor (soʻmda)' %}
+                                    {% trans 'Miqdor (dollarda)' %}
                                 </label>
                                 <div class="col-sm-9">
                                     {{ form.amount }}
@@ -95,10 +104,74 @@
 {% endblock %}
 
 {% block additional_js %}
+    <script src="{% static 'vendors/js/forms/select/select2.full.min.js' %}"></script>
+
     <script>
-        // Feather ikonalarini yangilash
-        window.addEventListener("load", function () {
-            if (feather) feather.replace();
+        $(document).ready(function () {
+            $('#id_receiver_account_number').select2({
+                placeholder: "{% trans 'Hisob raqamni tanlang' %}",
+                allowClear: true,
+                width: '100%',
+                theme: 'default'
+            });
+
+            const csrf_token = $('input[name="csrfmiddlewaretoken"]').val();
+
+            // Formani AJAX orqali yuborish
+            $("form").on("submit", function (e) {
+                e.preventDefault();
+                const form = $(this);
+                const formData = form.serialize();
+
+                $.ajax({
+                    url: form.attr("action"),
+                    method: "POST",
+                    data: formData,
+                    headers: {"X-CSRFToken": csrf_token},
+                    success: function (response) {
+                        if (response.success) {
+                            showMessage(response.message, "success");
+
+                            // Balansni yangilash
+                            const currentBalance = parseFloat($(".fw-bold").text().split(":")[1]);
+                            const amount = parseFloat($("input[name='amount']").val());
+                            $(".fw-bold").text("Joriy balans: " + (currentBalance - amount) + " $");
+
+                            form[0].reset();
+                            $("#id_receiver_account_number").val(null).trigger('change');
+                        } else {
+                            showMessage(response.message || "{% trans 'Bu user faol emas' %}", "danger");
+                        }
+                    },
+                    error: function () {
+                        showMessage("{% trans 'Serverda xatolik yuz berdi. Iltimos, keyinroq urinib ko‘ring.' %}", "danger");
+                    }
+                });
+            });
+
+            // Pastki o‘ng burchakda chiqadigan xabar (alert)
+            function showMessage(message, type) {
+                if ($("#single-message-container").length === 0) {
+                    $("body").append('<div id="single-message-container" class="position-fixed bottom-0 end-0 mb-3 me-3" style="z-index: 1050;"></div>');
+                }
+
+                $("#single-message-container").html("");
+
+                const alertDiv = $(`
+                    <div class="alert alert-${type} alert-dismissible fade show shadow-lg" role="alert"
+                         style="min-width: 400px; max-width: 550px; padding: 22px 28px; font-size: 1.2rem; border-radius: 14px;">
+                        ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                `);
+
+                $("#single-message-container").append(alertDiv);
+
+                // 5 soniyadan so‘ng avtomatik yopiladi
+                setTimeout(() => {
+                    alertDiv.alert('close');
+                }, 5000);
+            }
         });
     </script>
 {% endblock %}

@@ -1,4 +1,4 @@
-PAGINATION_AMOUNT_TRANSFER_HISTORY = 6
+PAGINATION_AMOUNT_TRANSFER_HISTORY = 3
 
 def pagination_counter(self):
     page_number = self.request.GET.get("page", 1)

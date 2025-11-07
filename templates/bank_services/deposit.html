@@ -51,10 +51,11 @@
 
                             <div class="mb-1 row">
                                 <label class="col-sm-3 col-form-label" for="id_amount">
-                                    {% trans 'Miqdor (soʻmda)' %}
+                                    {% trans 'Miqdor (dollarda)' %}
                                 </label>
                                 <div class="col-sm-9">
-                                    <input type="number" name="amount" step="0.01" min="1" class="form-control" id="id_amount" required>
+                                    <input type="number" name="amount" step="0.01" min="1" class="form-control"
+                                           id="id_amount" required>
                                 </div>
                             </div>
 
@@ -63,7 +64,8 @@
                                     <i data-feather="arrow-up-circle" class="me-25"></i> {% trans 'Pulni kiritish' %}
                                 </button>
                                 <a href="{% url 'dashboard' user.id %}" class="btn btn-secondary">
-                                    <i data-feather="arrow-left" class="me-25"></i> {% trans "Asosiy sahifaga qaytish" %}
+                                    <i data-feather="arrow-left"
+                                       class="me-25"></i> {% trans "Asosiy sahifaga qaytish" %}
                                 </a>
                             </div>
                         </form>
@@ -76,9 +78,59 @@
 
 {% block additional_js %}
     <script>
-        // Feather ikonalarini yangilash
-        window.addEventListener("load", function () {
-            if (feather) feather.replace();
+        $(document).ready(function () {
+            const csrf_token = $('input[name="csrfmiddlewaretoken"]').val();
+
+            $("form").on("submit", function (e) {
+                e.preventDefault();
+                const form = $(this);
+                const formData = form.serialize();
+
+                $.ajax({
+                    url: form.attr("action"),
+                    method: "POST",
+                    data: formData,
+                    headers: {"X-CSRFToken": csrf_token},
+                    success: function (response) {
+                        if (response.success) {
+                            showMessage(response.message, "success");
+
+                            const currentBalance = parseFloat($(".fw-bold").text().split(":")[1]);
+                            const amount = parseFloat($("input[name='amount']").val());
+                            $(".fw-bold").text("Joriy balans: " + (currentBalance + amount) + " $");
+                            form[0].reset();
+                        } else {
+                            showMessage(response.message || "Xatolik yuz berdi", "danger");
+                        }
+                    },
+                    error: function () {
+                        showMessage("Serverda xatolik yuz berdi. Iltimos, keyinroq urinib ko‘ring.", "danger");
+                    }
+                });
+            });
+
+            function showMessage(message, type) {
+                if ($("#single-message-container").length === 0) {
+                    $("body").append('<div id="single-message-container" class="position-fixed bottom-0 end-0 mb-3 me-3" style="z-index: 1050;"></div>');
+                }
+
+                $("#single-message-container").html("");
+
+                const alertDiv = $(`
+              <div class="alert alert-${type} alert-dismissible fade show shadow" role="alert"
+                   style="min-width: 350px; max-width: 500px; padding: 20px 25px; font-size: 1.2rem; border-radius: 12px;">
+                  ${message}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+          `);
+
+                $("#single-message-container").append(alertDiv);
+
+                setTimeout(() => {
+                    alertDiv.alert('close');
+                }, 5000);
+            }
         });
     </script>
 {% endblock %}
+
