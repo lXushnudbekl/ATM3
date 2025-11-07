@@ -1,8 +1,7 @@
 from django.contrib import admin
 from django.urls import path
 from . import views
-from .views import login_view, bank_transfer, transaction_history, withdraw_money, deposit_money, AdminModalLoginView, \
-    ToggleCardStatusView, bank_admin, ToggleAccountStatusView, add_bank_account
+from .views import login_view, bank_transfer, transaction_history, withdraw_money, deposit_money, bank_admin, ToggleAccountStatusView, add_bank_account
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -25,7 +24,6 @@ urlpatterns = [
 
     # Transaction History
     path("<int:pk>/accounts/profile/history/", transaction_history, name="transaction_history"),
-    path("ajax/admin-login/", AdminModalLoginView.as_view(), name="admin_modal_login"),
-    path("toggle-card-status/<int:pk>/", ToggleCardStatusView.as_view(), name="toggle_card_status"),
+
 
 ]
